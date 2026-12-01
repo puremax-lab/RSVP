@@ -965,10 +965,18 @@
       });
       guestsCache = list;
       renderSantaTable();
+      syncSantaClosed(list);
       syncAccounts(list);
     }).catch(function(err){
       setNote(santaDrawNote, 'Erreur de chargement : ' + (err.message || err), 'bad');
     });
+  }
+
+  // Once the draw is done, guests can no longer join the Secret Santa from
+  // their space. The flag follows the draw (and its reset) automatically.
+  function syncSantaClosed(list){
+    var closed = list.some(hasAssignment);
+    db.collection('settings').doc('santa').set({ closed: closed }).catch(function(){});
   }
 
   // Sends the e-mails of existing guest accounts to the backend, so a guest

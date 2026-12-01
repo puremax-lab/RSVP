@@ -643,6 +643,120 @@ function separerBernieEtJV() {
   Logger.log('Aucune confirmation contenant à la fois "Bernie" et "JV" trouvée.');
 }
 
+// ---------------------------------------------------------------------------
+// One-off, run by hand from the editor (ajouterBinome > Run) after filling
+// in the two e-mails. Adds two late Secret Santa participants as their own
+// pair (each one gives to the other) without touching the draw already done.
+// The first person must already have a guest space; the second one gets her
+// account and space created here. Safe to run twice.
+function ajouterBinome() {
+  var EMAIL_A = '';   // existing guest space
+  var EMAIL_B = '';   // space created here
+  var NAME_B = '';    // name shown for the second person
+  if (!EMAIL_A || !EMAIL_B || !NAME_B) { Logger.log('Remplis EMAIL_A, EMAIL_B et NAME_B.'); return; }
+  ajouterBinomeAPart_(EMAIL_A.trim().toLowerCase(), EMAIL_B.trim().toLowerCase(), NAME_B.trim());
+}
+
+function adminFetch_(url, method, body) {
+  var res = UrlFetchApp.fetch(url, {
+    method: method,
+    contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Goog-User-Project': FIREBASE_PROJECT_ID },
+    payload: body ? JSON.stringify(body) : undefined,
+    muteHttpExceptions: true
+  });
+  var out = {};
+  try { out = JSON.parse(res.getContentText() || '{}'); } catch (err) {}
+  return { code: res.getResponseCode(), data: out, text: res.getContentText() };
+}
+
+var AUTH_API_ = 'https://identitytoolkit.googleapis.com/v1/projects/' + FIREBASE_PROJECT_ID;
+var DOCS_API_ = 'https://firestore.googleapis.com/v1/projects/' + FIREBASE_PROJECT_ID + '/databases/(default)/documents';
+
+function findAuthUid_(email) {
+  var r = adminFetch_(AUTH_API_ + '/accounts:lookup', 'post', { email: [email] });
+  return (r.data.users && r.data.users[0] && r.data.users[0].localId) || null;
+}
+
+function createAuthUser_(email) {
+  var uid = findAuthUid_(email);
+  if (uid) return uid;
+  var r = adminFetch_(AUTH_API_ + '/accounts', 'post', { email: email, emailVerified: true });
+  if (r.code !== 200) throw new Error('Création du compte impossible : ' + r.text.slice(0, 300));
+  return r.data.localId;
+}
+
+function getGuestDoc_(uid) {
+  var r = adminFetch_(DOCS_API_ + '/guests/' + uid, 'get');
+  return r.code === 200 ? (r.data.fields || {}) : null;
+}
+
+function patchGuestDoc_(uid, fields) {
+  var mask = Object.keys(fields).map(function (k) { return 'updateMask.fieldPaths=' + k; }).join('&');
+  var r = adminFetch_(DOCS_API_ + '/guests/' + uid + '?' + mask, 'patch', { fields: fields });
+  if (r.code !== 200) throw new Error('Mise à jour de ' + uid + ' impossible : ' + r.text.slice(0, 300));
+}
+
+// The id of the current draw, read from any guest who already has a pair.
+function currentDrawId_() {
+  var pageToken = '';
+  do {
+    var r = adminFetch_(DOCS_API_ + '/guests?pageSize=300' + (pageToken ? '&pageToken=' + pageToken : ''), 'get');
+    var docs = r.data.documents || [];
+    for (var i = 0; i < docs.length; i++) {
+      var t = docs[i].fields && docs[i].fields.givingThreadId && docs[i].fields.givingThreadId.stringValue;
+      if (t && t.split('_').length === 3) return t.split('_')[2];
+    }
+    pageToken = r.data.nextPageToken || '';
+  } while (pageToken);
+  return Date.now().toString(36);
+}
+
+function ajouterBinomeAPart_(emailA, emailB, nameB) {
+  var uidA = findAuthUid_(emailA);
+  if (!uidA) { Logger.log('Aucun compte trouvé pour ' + emailA + '.'); return; }
+  var docA = getGuestDoc_(uidA);
+  if (!docA) { Logger.log(emailA + " n'a pas encore d'espace invité."); return; }
+  if (docA.santaForUid) { Logger.log(emailA + ' a déjà un binôme : rien à faire.'); return; }
+
+  var uidB = createAuthUser_(emailB);
+  var docB = getGuestDoc_(uidB);
+  if (docB && docB.santaForUid) { Logger.log(emailB + ' a déjà un binôme : rien à faire.'); return; }
+  if (!docB) {
+    patchGuestDoc_(uidB, {
+      name: { stringValue: nameB },
+      email: { stringValue: emailB },
+      createdAt: { timestampValue: new Date().toISOString() },
+      wantsSanta: { booleanValue: true },
+      onboarded: { booleanValue: true }
+    });
+  }
+
+  var drawId = currentDrawId_();
+  var aToB = uidA + '_' + uidB + '_' + drawId;
+  var bToA = uidB + '_' + uidA + '_' + drawId;
+  patchGuestDoc_(uidA, {
+    wantsSanta: { booleanValue: true },
+    santaForUid: { stringValue: uidB },
+    givingThreadId: { stringValue: aToB },
+    receivingThreadId: { stringValue: bToA }
+  });
+  patchGuestDoc_(uidB, {
+    wantsSanta: { booleanValue: true },
+    santaForUid: { stringValue: uidA },
+    givingThreadId: { stringValue: bToA },
+    receivingThreadId: { stringValue: aToB }
+  });
+
+  registerPairEmails_([
+    { pairId: aToB, emailA: emailA, emailB: emailB },
+    { pairId: bToA, emailA: emailB, emailB: emailA }
+  ]);
+  getAccountSheet_().appendRow([emailB]);
+
+  Logger.log('Binôme créé : ' + emailA + ' et ' + emailB + ' s\'offrent un cadeau l\'une à l\'autre (tirage ' + drawId + ').');
+}
+
 function jsonOut_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);

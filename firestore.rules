@@ -41,6 +41,13 @@ service cloud.firestore {
         && validWish(wl, 0) && validWish(wl, 1) && validWish(wl, 2) && validWish(wl, 3);
     }
 
+    // settings/santa.closed is true once the draw is done (kept in sync by
+    // the admin page): nobody can join the Secret Santa after that.
+    function santaClosed() {
+      return exists(/databases/$(database)/documents/settings/santa)
+        && get(/databases/$(database)/documents/settings/santa).data.closed == true;
+    }
+
     function isPairMember(pairId) {
       return isSignedIn() && (
         pairId.split('_')[0] == request.auth.uid ||
@@ -88,6 +95,9 @@ service cloud.firestore {
                         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'wantsSanta', 'onboarded', 'lastSeenUpdatesAt', 'givingLastSeenAt', 'receivingLastSeenAt', 'wishlist'])
                         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['wantsSanta'])
                             || !('santaForUid' in resource.data))
+                        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['wantsSanta'])
+                            || request.resource.data.wantsSanta == false
+                            || !santaClosed())
                         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['wishlist'])
                             || validWishlist(request.resource.data.wishlist)));
 
@@ -110,6 +120,11 @@ service cloud.firestore {
                     && request.resource.data.body is string && request.resource.data.body.size() > 0;
       allow update: if false;
       allow delete: if isAdmin();
+    }
+
+    match /settings/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
     }
 
     match /pairs/{pairId}/messages/{messageId} {

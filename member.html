@@ -441,12 +441,20 @@
     <div class="rule"></div>
 
     <p class="modal-kicker label">🎅 Secret Santa</p>
+    <div id="welcomeSantaOpen">
     <p class="modal-text">Et comme si la soirée n'était pas déjà assez magique... cette année, on organise aussi un Secret Santa ! Chacun(e) offre un petit cadeau surprise à une personne tirée au sort, dans l'anonymat total jusqu'au jour J.</p>
     <p class="modal-text" style="font-style:italic; color:var(--gold-light);">Tu veux participer ?</p>
 
     <div class="modal-actions">
       <button class="btn" id="welcomeSantaYesBtn" type="button">🎁 Oui, je participe</button>
       <button class="btn ghost" id="welcomeSantaNoBtn" type="button">Non, pas cette année</button>
+    </div>
+    </div>
+    <div id="welcomeSantaClosed" hidden>
+      <p class="modal-text">Le tirage au sort du Secret Santa a déjà eu lieu : les inscriptions sont closes.</p>
+      <div class="modal-actions">
+        <button class="btn" id="welcomeContinueBtn" type="button">Découvrir mon espace</button>
+      </div>
     </div>
     <p class="msg-note" id="welcomeNote"></p>
   </div>
@@ -515,6 +523,7 @@
   var EMAIL_KEY = 'cp2_email_for_signin';
   var activeUnsubs = [];
   var currentProfile = null;
+  var santaClosed = false; // true once the organizers have done the draw
   var lastSantaKey = null;
   // Un seul fil actif par emplacement : quand le tirage change (nouveau
   // tirage ou réinitialisation), l'ancien listener est coupé avant d'écouter
@@ -891,6 +900,16 @@
     santaActiveCard.hidden = !wantsSanta;
     setNote(santaOptNote, '');
 
+    // After the draw, only people who got a pair take part: nobody can join.
+    if(santaClosed && !hasDrawAssignment(profile)){
+      santaJoinCard.hidden = false;
+      santaActiveCard.hidden = true;
+      santaJoinLead.textContent = 'Le tirage au sort a déjà eu lieu : les inscriptions au Secret Santa sont closes.';
+      santaJoinBtn.hidden = true;
+      return;
+    }
+    santaJoinBtn.hidden = false;
+
     if(!wantsSanta){
       santaJoinLead.textContent = 'Tu ne participes pas au Secret Santa cette année.';
       return;
@@ -1199,7 +1218,8 @@
     function answer(wantsSanta){
       welcomeSantaYesBtn.disabled = true;
       welcomeSantaNoBtn.disabled = true;
-      db.collection('guests').doc(user.uid).update({ wantsSanta: wantsSanta, onboarded: true }).then(function(){
+      var change = wantsSanta === null ? { onboarded: true } : { wantsSanta: wantsSanta, onboarded: true };
+      db.collection('guests').doc(user.uid).update(change).then(function(){
         welcomeModal.hidden = true;
         return db.collection('guests').doc(user.uid).get();
       }).then(function(snap){
@@ -1214,6 +1234,8 @@
 
     welcomeSantaYesBtn.onclick = function(){ answer(true); };
     welcomeSantaNoBtn.onclick = function(){ answer(false); };
+    document.getElementById('welcomeContinueBtn').onclick = function(){ answer(null); };
+    showWelcomeSantaState();
   }
 
   copyIbanBtn.addEventListener('click', function(){
@@ -1243,6 +1265,12 @@
     markSeenLocal('receivingLastSeenAt');
   });
 
+  function showWelcomeSantaState(){
+    var closed = santaClosed && !hasDrawAssignment(currentProfile);
+    document.getElementById('welcomeSantaOpen').hidden = closed;
+    document.getElementById('welcomeSantaClosed').hidden = !closed;
+  }
+
   // ---- Tableau de bord ----
   function renderDashboard(user, profile){
     currentProfile = profile;
@@ -1251,6 +1279,12 @@
     loadUpdates();
     renderSantaSection(user, profile);
     maybeShowWelcome(user, profile);
+
+    db.collection('settings').doc('santa').get().then(function(snap){
+      santaClosed = snap.exists && snap.data().closed === true;
+      if(currentProfile) renderSantaSection(user, currentProfile);
+      showWelcomeSantaState();
+    }).catch(function(){ /* keep the open state */ });
 
     // Profil suivi en direct : un tirage (ou sa réinitialisation) lancé par
     // les organisateurs apparaît sans avoir à recharger la page.

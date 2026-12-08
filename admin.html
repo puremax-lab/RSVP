@@ -397,11 +397,15 @@
         <div id="participantsBody" hidden>
           <div class="toolbar">
             <input type="search" id="santaSearch" placeholder="Rechercher un nom...">
+            <label class="check-row">
+              <input type="checkbox" id="santaNoListToggle">
+              <span>Seulement les participants sans liste de souhaits</span>
+            </label>
           </div>
           <div class="table-wrap">
             <table id="santaTable">
               <thead>
-                <tr><th>Nom</th><th>Email</th><th>Participe</th><th>Offre à</th><th>Reçoit de</th><th></th></tr>
+                <tr><th>Nom</th><th>Email</th><th>Participe</th><th>Liste</th><th>Offre à</th><th>Reçoit de</th><th></th></tr>
               </thead>
               <tbody id="santaTbody"></tbody>
             </table>
@@ -484,6 +488,7 @@
   var santaParticipantsNote = document.getElementById('santaParticipantsNote');
   var santaEmptyMsg = document.getElementById('santaEmptyMsg');
   var santaSearch = document.getElementById('santaSearch');
+  var santaNoListToggle = document.getElementById('santaNoListToggle');
   var santaDrawBtn = document.getElementById('santaDrawBtn');
   var santaDrawNote = document.getElementById('santaDrawNote');
   var santaResetBtn = document.getElementById('santaResetBtn');
@@ -958,6 +963,7 @@
           name: d.name || '-',
           email: d.email || '-',
           wantsSanta: d.wantsSanta === true,
+          wishCount: (Array.isArray(d.wishlist) ? d.wishlist : []).filter(function(w){ return String(w || '').trim(); }).length,
           santaForUid: d.santaForUid || null,
           givingThreadId: d.givingThreadId || null,
           receivingThreadId: d.receivingThreadId || null
@@ -1022,7 +1028,9 @@
   function renderSantaTable(){
     santaTbody.innerHTML = '';
     var q = santaSearch.value.trim().toLowerCase();
+    var onlyNoList = santaNoListToggle.checked;
     var visible = guestsCache.filter(function(g){
+      if(onlyNoList && !(g.wantsSanta && !g.wishCount)) return false;
       return !q || String(g.name || '').toLowerCase().indexOf(q) !== -1
                 || String(g.email || '').toLowerCase().indexOf(q) !== -1;
     }).sort(function(a, b){
@@ -1034,6 +1042,11 @@
         '<td data-label="Nom">' + escapeHtml(g.name) + '</td>' +
         '<td class="mono" data-label="Email">' + escapeHtml(g.email) + '</td>' +
         '<td data-label="Participe"><span class="status ' + (g.wantsSanta ? 'yes' : 'no') + '">' + (g.wantsSanta ? 'Oui' : 'Non') + '</span></td>' +
+        '<td data-label="Liste">' + (g.wantsSanta
+          ? (g.wishCount
+              ? '<span class="status yes">' + g.wishCount + ' idée' + (g.wishCount > 1 ? 's' : '') + '</span>'
+              : '<span class="status no">Vide</span>')
+          : '-') + '</td>' +
         '<td data-label="Offre à">' + pairLabel(!!g.santaForUid, g.santaForUid ? nameByUid(g.santaForUid) : '') + '</td>' +
         '<td data-label="Reçoit de">' + pairLabel(!!g.receivingThreadId, g.receivingThreadId ? giverNameFor(g.uid) : '') + '</td>' +
         '<td class="row-actions">' + (g.wantsSanta
@@ -1041,16 +1054,20 @@
           : '<button class="btn-delete santa-add" data-uid="' + escapeHtml(g.uid) + '">Faire participer</button>') + '</td>';
       santaTbody.appendChild(tr);
     });
-    santaEmptyMsg.textContent = guestsCache.length ? 'Aucun résultat.' : "Aucun invité inscrit pour l'instant.";
+    santaEmptyMsg.textContent = !guestsCache.length ? "Aucun invité inscrit pour l'instant."
+      : (onlyNoList && !q ? 'Tous les participants ont rempli leur liste.' : 'Aucun résultat.');
     santaEmptyMsg.style.display = visible.length ? 'none' : 'block';
 
     var n = participantsOnly().length;
+    var noList = guestsCache.filter(function(g){ return g.wantsSanta && !g.wishCount; }).length;
     santaParticipantsNote.textContent = guestsCache.length
-      ? n + ' / ' + guestsCache.length + ' invité(e)s inscrit(e)s participent au Secret Santa.'
+      ? n + ' / ' + guestsCache.length + ' invité(e)s inscrit(e)s participent au Secret Santa' +
+        (n ? ' · ' + noList + ' sans liste de souhaits.' : '.')
       : "Aucun invité inscrit pour l'instant.";
   }
 
   santaSearch.addEventListener('input', renderSantaTable);
+  santaNoListToggle.addEventListener('change', renderSantaTable);
 
   santaRefreshBtn.addEventListener('click', function(){
     santaRefreshBtn.textContent = '...';

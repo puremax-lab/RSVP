@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz - Christmas Party II</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#0e0506; --bg-1:#1c080b;
+    --burgundy:#6e1d28; --burgundy-light:#8c2a37;
+    --olive:#5f6b3a; --olive-light:#8a9658;
+    --gold:#b8934f; --gold-light:#e3c98a;
+    --ink:#efe3cd; --ink-dim:#a8957f;
+    --line:rgba(184,147,79,.26);
+    --bad:#c98a8a;
+    color-scheme: dark;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; overflow-x:hidden; }
+  body{
+    background:
+      radial-gradient(ellipse 110% 50% at 50% -10%, #4a111a 0%, transparent 60%),
+      linear-gradient(180deg, var(--bg-0), var(--bg-1) 50%, var(--bg-0));
+    background-color:var(--bg-0);
+    color:var(--ink); font-family:'Cormorant Garamond', Georgia, serif;
+    min-height:100vh; -webkit-font-smoothing:antialiased;
+  }
+  .label{ font-family:'Marcellus', Georgia, serif; text-transform:uppercase; letter-spacing:.22em; }
+  button, input{ font-family:inherit; }
+  button{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  [hidden]{ display:none !important; }
+
+  /* ---------- Shared ---------- */
+  .notice{ max-width:420px; margin:18vh auto 0; padding:0 20px; text-align:center; }
+  .notice h1{ font-weight:500; color:var(--gold-light); font-size:1.7rem; margin:0 0 14px; }
+  .notice p{ color:var(--ink-dim); font-style:italic; line-height:1.6; }
+  .btn{
+    display:inline-block; background:rgba(184,147,79,.12); color:var(--gold-light);
+    border:1px solid var(--gold); border-radius:2px; padding:12px 20px; text-decoration:none;
+    font-family:'Marcellus', serif; font-size:.7rem; letter-spacing:.18em; text-transform:uppercase;
+  }
+  .btn:active{ background:rgba(184,147,79,.28); }
+  .btn.ghost{ background:transparent; border-color:var(--line); color:var(--ink-dim); }
+
+  /* ---------- Control mode (phone) ---------- */
+  .control{ max-width:620px; margin:0 auto; padding:34px 16px 80px; }
+  .control-head{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .control-head a.back{ color:var(--ink-dim); font-style:italic; text-decoration:none; font-size:.9rem; }
+  .control h1{ font-weight:500; font-size:2rem; color:var(--gold-light); margin:22px 0 4px; }
+  .control .sub{ color:var(--ink-dim); font-style:italic; margin:0 0 24px; }
+  .add-row{ display:flex; gap:10px; margin-bottom:10px; }
+  .add-row input{
+    flex:1; min-width:0; background:transparent; border:none; border-bottom:1px solid var(--line);
+    color:var(--ink); font-size:1.15rem; padding:10px 2px;
+  }
+  .add-row input:focus{ outline:none; border-color:var(--gold); }
+  .note{ min-height:1.3em; font-style:italic; font-size:.92rem; color:var(--ink-dim); margin:6px 0 18px; }
+  .note.bad{ color:var(--bad); }
+  .tools{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:26px; }
+
+  .team{ border-top:1px solid var(--line); padding:18px 0 20px; }
+  .team-top{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+  .team-name{ font-size:1.35rem; color:var(--ink); background:none; border:none; padding:0; text-align:left; overflow-wrap:anywhere; }
+  .team-score{ font-family:'Marcellus', serif; font-size:2rem; color:var(--gold-light); flex-shrink:0; }
+  .pts{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:14px; }
+  .pts button{
+    background:rgba(110,29,40,.45); border:1px solid rgba(140,42,55,.9); color:var(--ink);
+    font-family:'Marcellus', serif; font-size:1.05rem; padding:14px 0; border-radius:2px;
+  }
+  .pts button:active{ background:var(--burgundy-light); }
+  .custom{ display:flex; gap:8px; margin-top:8px; }
+  .custom input{
+    flex:1; min-width:0; background:transparent; border:1px solid var(--line); border-radius:2px;
+    color:var(--ink); font-size:1.05rem; padding:10px 12px; text-align:center;
+  }
+  .custom input:focus{ outline:none; border-color:var(--gold); }
+  .custom button{
+    background:rgba(95,107,58,.35); border:1px solid var(--olive); color:var(--ink);
+    font-family:'Marcellus', serif; font-size:.9rem; padding:0 16px; border-radius:2px;
+  }
+  .team-actions{ display:flex; gap:18px; margin-top:12px; }
+  .link-btn{ background:none; border:none; padding:0; color:var(--ink-dim); font-style:italic; font-size:.9rem; text-decoration:underline; text-underline-offset:3px; }
+  .empty{ color:var(--ink-dim); font-style:italic; text-align:center; padding:30px 0; border-top:1px solid var(--line); }
+
+  /* ---------- Screen mode (projector) ---------- */
+  .screen{ min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:4vh 4vw 5vh; }
+  .screen .kicker{ color:var(--gold); font-size:clamp(.8rem, 1.4vw, 1.2rem); margin:0; }
+  .screen h1{ font-weight:500; font-size:clamp(2.2rem, 5vw, 4.6rem); color:var(--ink); margin:.6vh 0 0; }
+  .screen .rule{ width:80px; height:1px; background:var(--gold); opacity:.6; margin:2.4vh auto 4vh; }
+  .podium{ display:flex; align-items:flex-end; justify-content:center; gap:2vw; width:100%; max-width:1200px; }
+  .step{ flex:1; max-width:340px; text-align:center; display:flex; flex-direction:column; justify-content:flex-end; transition:opacity .4s ease; }
+  .step .name{ font-size:clamp(1.2rem, 2.6vw, 2.4rem); margin-bottom:1.4vh; overflow-wrap:anywhere; line-height:1.15; }
+  .step .block{
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding-top:2.2vh;
+    border-top:2px solid var(--gold); transition:height .8s cubic-bezier(.2,.8,.2,1);
+  }
+  .step .rank{ font-family:'Marcellus', serif; font-size:clamp(.8rem, 1.3vw, 1.1rem); letter-spacing:.2em; opacity:.85; }
+  .step .score{ font-family:'Marcellus', serif; font-size:clamp(2rem, 4.6vw, 4.4rem); line-height:1.1; margin-top:.6vh; }
+  .step.first .name{ color:var(--gold-light); }
+  .step.first .block{ height:34vh; background:linear-gradient(180deg, #c9a75f, #9c7a3c); color:#2a0d12; border-top-color:var(--gold-light); }
+  .step.second .block{ height:25vh; background:linear-gradient(180deg, var(--burgundy-light), var(--burgundy)); }
+  .step.third .block{ height:18vh; background:linear-gradient(180deg, var(--olive-light), var(--olive)); }
+  .step.vacant{ opacity:.25; }
+  .step.first.glow .block{ animation:glow 1.6s ease; }
+  @keyframes glow{
+    0%{ filter:brightness(1); }
+    25%{ filter:brightness(1.35); }
+    100%{ filter:brightness(1); }
+  }
+  .crown{ font-size:clamp(1rem, 2vw, 1.8rem); color:var(--gold-light); margin-bottom:.6vh; }
+  .rest{ width:100%; max-width:760px; margin-top:4vh; }
+  .rest-row{
+    display:flex; justify-content:space-between; align-items:baseline; padding:1.2vh 1vw;
+    border-bottom:1px solid var(--line); font-size:clamp(1.1rem, 2vw, 1.8rem);
+  }
+  .rest-row .pos{ font-family:'Marcellus', serif; color:var(--gold); margin-right:1.4vw; }
+  .rest-row .pts-val{ font-family:'Marcellus', serif; color:var(--gold-light); }
+  .screen-empty{ color:var(--ink-dim); font-style:italic; font-size:clamp(1.2rem, 2.4vw, 2rem); margin-top:10vh; }
+  .bump{ animation:bump .6s ease; }
+  @keyframes bump{ 0%{ transform:scale(1); } 35%{ transform:scale(1.12); } 100%{ transform:scale(1); } }
+
+  @media (prefers-reduced-motion: reduce){
+    .step .block, .step{ transition:none; }
+    .bump, .step.first.glow .block{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="notice" id="loadingCard"><p>Chargement...</p></div>
+
+<div class="notice" id="signedOutCard" hidden>
+  <h1>Quiz de la soirée</h1>
+  <p>Cette page est réservée aux organisatrices. Connecte-toi d'abord à l'espace organisateur sur cet appareil, puis reviens ici.</p>
+  <p><a class="btn" href="admin.html">Espace organisateur</a></p>
+</div>
+
+<div class="notice" id="deniedCard" hidden>
+  <h1>Accès refusé</h1>
+  <p>Ce compte n'est pas autorisé comme organisateur.</p>
+</div>
+
+<!-- ---------- Phone: teams and points ---------- -->
+<div class="control" id="controlView" hidden>
+  <div class="control-head">
+    <a class="back" href="admin.html">← Espace organisateur</a>
+    <a class="btn ghost" href="quiz.html?ecran" target="_blank" rel="noopener">Ouvrir l'écran</a>
+  </div>
+  <h1>Quiz de la soirée</h1>
+  <p class="sub">Les points apparaissent en direct sur l'écran.</p>
+
+  <div class="add-row">
+    <input type="text" id="teamNameInput" maxlength="40" placeholder="Nom de la nouvelle équipe">
+    <button class="btn" id="addTeamBtn" type="button">Ajouter</button>
+  </div>
+  <p class="note" id="controlNote"></p>
+
+  <div class="tools">
+    <button class="btn ghost" id="undoBtn" type="button">Annuler le dernier ajout</button>
+    <button class="btn ghost" id="resetBtn" type="button">Remettre les scores à zéro</button>
+  </div>
+
+  <div id="teamList"></div>
+</div>
+
+<!-- ---------- Projector: podium ---------- -->
+<div class="screen" id="screenView" hidden>
+  <p class="kicker label">Christmas Party II</p>
+  <h1>Quiz de Noël</h1>
+  <div class="rule"></div>
+  <div class="podium" id="podium"></div>
+  <div class="rest" id="rest"></div>
+  <p class="screen-empty" id="screenEmpty" hidden>Les équipes arrivent bientôt...</p>
+</div>
+
+<script src="firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  var MAX_TEAMS = 10;
+  var STEPS = [10, 20, 30, 40, 50, 60];
+  var isScreen = /[?&]ecran\b/.test(location.search);
+
+  firebase.initializeApp(window.FIREBASE_CONFIG);
+  var auth = firebase.auth();
+  var db = firebase.firestore();
+  // One document holds the whole game: teams, scores and the last actions (for undo).
+  var quizRef = db.collection('quiz').doc('current');
+
+  function show(id){
+    ['loadingCard', 'signedOutCard', 'deniedCard', 'controlView', 'screenView'].forEach(function(x){
+      document.getElementById(x).hidden = x !== id;
+    });
+  }
+
+  function escapeHtml(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+
+  function isAdmin(email){
+    return (window.ADMIN_EMAILS || []).map(function(e){ return e.toLowerCase(); })
+      .indexOf(String(email || '').toLowerCase()) !== -1;
+  }
+
+  function sorted(teams){
+    return teams.slice().sort(function(a, b){
+      return b.score - a.score || a.createdAt - b.createdAt;
+    });
+  }
+
+  auth.onAuthStateChanged(function(user){
+    if(!user){ show('signedOutCard'); return; }
+    if(!isAdmin(user.email)){ show('deniedCard'); return; }
+    show(isScreen ? 'screenView' : 'controlView');
+    quizRef.onSnapshot(function(snap){
+      var teams = (snap.exists && snap.data().teams) || [];
+      if(isScreen) renderScreen(teams); else renderControl(teams);
+    }, function(err){
+      if(!isScreen) setNote('Erreur de chargement : ' + (err.message || err), true);
+    });
+  });
+
+  // =====================================================================
+  // Phone
+  // =====================================================================
+  var teamList = document.getElementById('teamList');
+  var controlNote = document.getElementById('controlNote');
+  var teamNameInput = document.getElementById('teamNameInput');
+  var currentTeams = [];
+
+  function setNote(text, bad){
+    controlNote.textContent = text || '';
+    controlNote.className = 'note' + (bad ? ' bad' : '');
+  }
+
+  // Every change goes through a transaction, so two phones can score at once.
+  function change(fn){
+    return db.runTransaction(function(tx){
+      return tx.get(quizRef).then(function(snap){
+        var data = snap.exists ? snap.data() : {};
+        var state = { teams: (data.teams || []).slice(), history: (data.history || []).slice() };
+        var err = fn(state);
+        if(err) throw new Error(err);
+        state.history = state.history.slice(-30);
+        tx.set(quizRef, { teams: state.teams, history: state.history, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      });
+    }).catch(function(e){ setNote(e.message || String(e), true); });
+  }
+
+  function findTeam(state, id){
+    for(var i = 0; i < state.teams.length; i++){ if(state.teams[i].id === id) return state.teams[i]; }
+    return null;
+  }
+
+  function addPoints(id, delta){
+    if(!delta) return;
+    change(function(state){
+      var t = findTeam(state, id);
+      if(!t) return 'Équipe introuvable.';
+      t.score += delta;
+      state.history.push({ id: id, delta: delta });
+    }).then(function(){ setNote(''); });
+  }
+
+  document.getElementById('addTeamBtn').addEventListener('click', function(){
+    var name = teamNameInput.value.trim();
+    if(!name){ setNote("Écris le nom de l'équipe.", true); return; }
+    change(function(state){
+      if(state.teams.length >= MAX_TEAMS) return 'Maximum ' + MAX_TEAMS + ' équipes.';
+      state.teams.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name, score: 0, createdAt: Date.now() });
+    }).then(function(){ teamNameInput.value = ''; });
+  });
+  teamNameInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter') document.getElementById('addTeamBtn').click();
+  });
+
+  document.getElementById('undoBtn').addEventListener('click', function(){
+    change(function(state){
+      var last = state.history.pop();
+      if(!last) return "Rien à annuler.";
+      var t = findTeam(state, last.id);
+      if(t) t.score -= last.delta;
+    }).then(function(){ setNote('Dernier ajout annulé.'); });
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    if(!window.confirm('Remettre toutes les équipes à 0 point ?')) return;
+    change(function(state){
+      state.teams.forEach(function(t){ t.score = 0; });
+      state.history = [];
+    }).then(function(){ setNote('Scores remis à zéro.'); });
+  });
+
+  teamList.addEventListener('click', function(e){
+    var btn = e.target.closest('button');
+    if(!btn) return;
+    var card = btn.closest('.team');
+    var id = card && card.getAttribute('data-id');
+    if(!id) return;
+
+    if(btn.hasAttribute('data-pts')){ addPoints(id, Number(btn.getAttribute('data-pts'))); return; }
+
+    if(btn.hasAttribute('data-custom')){
+      var input = card.querySelector('.custom input');
+      var val = Math.round(Number(String(input.value).replace(',', '.')));
+      if(!val){ setNote('Entre un nombre de points, par exemple 15 ou -10.', true); return; }
+      input.value = '';
+      addPoints(id, val);
+      return;
+    }
+
+    var team = currentTeams.filter(function(t){ return t.id === id; })[0];
+    if(!team) return;
+
+    if(btn.hasAttribute('data-rename')){
+      var name = window.prompt("Nouveau nom de l'équipe :", team.name);
+      if(!name || !name.trim()) return;
+      change(function(state){ var t = findTeam(state, id); if(t) t.name = name.trim().slice(0, 40); });
+      return;
+    }
+
+    if(btn.hasAttribute('data-remove')){
+      if(!window.confirm('Supprimer l\'équipe « ' + team.name + ' » ?')) return;
+      change(function(state){
+        state.teams = state.teams.filter(function(t){ return t.id !== id; });
+        state.history = state.history.filter(function(h){ return h.id !== id; });
+      });
+    }
+  });
+
+  function renderControl(teams){
+    currentTeams = teams;
+    // Keep what is being typed in a custom field while scores update.
+    var typing = {};
+    [].forEach.call(teamList.querySelectorAll('.team'), function(card){
+      typing[card.getAttribute('data-id')] = card.querySelector('.custom input').value;
+    });
+    var focused = document.activeElement && document.activeElement.closest && document.activeElement.closest('.team');
+    var focusedId = focused && focused.getAttribute('data-id');
+
+    if(!teams.length){
+      teamList.innerHTML = '<p class="empty">Aucune équipe pour le moment. Ajoute la première ci-dessus.</p>';
+      return;
+    }
+    teamList.innerHTML = teams.map(function(t){
+      return '<div class="team" data-id="' + escapeHtml(t.id) + '">' +
+        '<div class="team-top"><span class="team-name">' + escapeHtml(t.name) + '</span>' +
+        '<span class="team-score">' + t.score + '</span></div>' +
+        '<div class="pts">' + STEPS.map(function(p){ return '<button type="button" data-pts="' + p + '">+' + p + '</button>'; }).join('') + '</div>' +
+        '<div class="custom"><input type="text" inputmode="numeric" placeholder="Autre (ex. 15 ou -10)" aria-label="Points au choix">' +
+        '<button type="button" data-custom>Ajouter</button></div>' +
+        '<div class="team-actions"><button type="button" class="link-btn" data-rename>Renommer</button>' +
+        '<button type="button" class="link-btn" data-remove>Supprimer</button></div>' +
+      '</div>';
+    }).join('');
+    [].forEach.call(teamList.querySelectorAll('.team'), function(card){
+      var id = card.getAttribute('data-id');
+      var input = card.querySelector('.custom input');
+      if(typing[id]) input.value = typing[id];
+      if(id === focusedId) input.focus();
+    });
+  }
+
+  // =====================================================================
+  // Projector
+  // =====================================================================
+  var podium = document.getElementById('podium');
+  var rest = document.getElementById('rest');
+  var screenEmpty = document.getElementById('screenEmpty');
+  var lastLeader = null;
+  var lastScores = {};
+
+  function renderScreen(teams){
+    var list = sorted(teams);
+    screenEmpty.hidden = list.length > 0;
+    podium.hidden = !list.length;
+
+    // Podium order on screen: 2nd, 1st, 3rd.
+    var places = [
+      { cls: 'second', team: list[1], rank: '2e' },
+      { cls: 'first', team: list[0], rank: '1er' },
+      { cls: 'third', team: list[2], rank: '3e' }
+    ];
+    podium.innerHTML = places.map(function(p){
+      var t = p.team;
+      return '<div class="step ' + p.cls + (t ? '' : ' vacant') + '" data-id="' + (t ? escapeHtml(t.id) : '') + '">' +
+        (p.cls === 'first' && t ? '<div class="crown" aria-hidden="true">&#9733;</div>' : '') +
+        '<div class="name">' + (t ? escapeHtml(t.name) : '&nbsp;') + '</div>' +
+        '<div class="block"><span class="rank">' + p.rank + '</span>' +
+        '<span class="score">' + (t ? t.score : '') + '</span></div></div>';
+    }).join('');
+
+    rest.innerHTML = list.slice(3).map(function(t, i){
+      return '<div class="rest-row" data-id="' + escapeHtml(t.id) + '"><span><span class="pos">' + (i + 4) + '</span>' +
+        escapeHtml(t.name) + '</span><span class="pts-val">' + t.score + '</span></div>';
+    }).join('');
+
+    // Little animations: a score that changed bumps, a new leader shines.
+    list.forEach(function(t){
+      if(lastScores[t.id] !== undefined && lastScores[t.id] !== t.score){
+        var el = document.querySelector('[data-id="' + t.id + '"] .score, [data-id="' + t.id + '"] .pts-val');
+        if(el) el.classList.add('bump');
+      }
+    });
+    var leader = list[0] && list[0].score > 0 ? list[0].id : null;
+    if(leader && lastLeader !== null && leader !== lastLeader){
+      var first = podium.querySelector('.step.first');
+      if(first) first.classList.add('glow');
+    }
+    if(leader || lastLeader === null) lastLeader = leader || '';
+    lastScores = {};
+    list.forEach(function(t){ lastScores[t.id] = t.score; });
+  }
+})();
+</script>
+</body>
+</html>

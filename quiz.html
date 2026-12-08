@@ -157,10 +157,12 @@
     position:absolute; left:50%; top:38%; transform:translate(-50%, -50%); z-index:10;
     text-align:center; padding:4vh 6vw; background:rgba(14,5,6,.9);
     border-top:1px solid var(--gold); border-bottom:1px solid var(--gold);
-    animation:banner 3.6s ease forwards; pointer-events:none; white-space:nowrap;
+    animation:banner 4.1s ease forwards; pointer-events:none; white-space:nowrap; max-width:92vw;
   }
   .banner .b-kicker{ color:var(--gold); font-size:clamp(.8rem, 1.5vw, 1.3rem); margin:0 0 1.2vh; }
   .banner .b-name{ color:var(--gold-light); font-size:clamp(2rem, 5vw, 4.8rem); margin:0; line-height:1.1; }
+  .banner .b-msg{ color:var(--ink); font-style:italic; font-size:clamp(1rem, 2vw, 1.8rem); margin:1.6vh 0 0; white-space:normal; }
+  .banner .b-msg b{ font-style:normal; font-weight:500; color:var(--gold-light); }
   @keyframes banner{
     0%{ opacity:0; transform:translate(-50%, -40%) scale(.92); }
     12%{ opacity:1; transform:translate(-50%, -50%) scale(1); }
@@ -169,9 +171,9 @@
   }
   .toast{
     position:absolute; left:50%; bottom:5vh; transform:translateX(-50%); z-index:9;
-    color:var(--ink); font-size:clamp(1.1rem, 2.2vw, 2rem); font-style:italic; white-space:nowrap;
-    padding:1.4vh 3vw; border:1px solid var(--line); background:rgba(14,5,6,.88);
-    animation:fadeout 3.6s ease forwards; pointer-events:none;
+    color:var(--ink); font-size:clamp(1.1rem, 2.2vw, 2rem); font-style:italic; text-align:center;
+    width:max-content; max-width:90vw; padding:1.4vh 3vw; border:1px solid var(--line); background:rgba(14,5,6,.88);
+    animation:fadeout 4.1s ease forwards; pointer-events:none;
   }
   .toast b{ font-style:normal; font-weight:500; color:var(--gold-light); }
   .spark{
@@ -570,7 +572,8 @@
     setTimeout(function(){
       if(!orderChanged){
         if(renamed) drawLayout(after);
-        finish(after);
+        celebrate(before, after, old, now);
+        finish(after, renamed ? 0 : 1);
         return;
       }
       glide(after);
@@ -646,6 +649,61 @@
     });
   }
 
+  // Playful messages with a biblical touch. {t} = the team, {o} = the other
+  // team, {n} = places gained, {p} = points. One is picked at random.
+  var MESSAGES = {
+    leader: [
+      'Les derniers seront les premiers ! {t} prennent la tête',
+      'Alléluia ! {t} montent sur le trône',
+      'Comme David face à Goliath, {t} renversent le leader',
+      "Une étoile s'est levée à l'Orient : {t} sont en tête",
+      'Le premier sera le dernier... {o}, tu as entendu ?'
+    ],
+    overtake: [
+      '{t} passe devant {o}. Pardonne-leur, ils ne savent pas ce qu\'ils font',
+      "{t} double {o}. Tendez l'autre joue !",
+      '{t} passe devant {o}. Œil pour œil, point pour point'
+    ],
+    climb: [
+      '{t} gagne {n} places : la traversée de la mer Rouge !',
+      '{t} remonte de {n} places. Lève-toi et marche !',
+      '{t} gagne {n} places : une vraie multiplication des pains'
+    ],
+    big: [
+      '+{p} pour {t} : la manne tombe du ciel !',
+      '{t} ont reçu leurs talents et les ont fait fructifier'
+    ],
+    minus: [
+      '{t} perd {p} points. Le salaire du péché...',
+      '{t} recule. Tu es poussière, et tu retourneras en poussière'
+    ],
+    lead: [
+      '{t} creusent l\'écart. Leur coupe déborde !',
+      '{t} toujours en tête. Bâtis sur le roc, ils ne tombent pas'
+    ]
+  };
+  var lastPick = {};
+
+  function message(kind, team, other, n, p){
+    var pool = MESSAGES[kind];
+    var i = Math.floor(Math.random() * pool.length);
+    if(pool.length > 1 && i === lastPick[kind]) i = (i + 1) % pool.length;
+    lastPick[kind] = i;
+    return escapeHtml(pool[i])
+      .replace(/\{t\}/g, '<b>' + escapeHtml(team ? team.name : '') + '</b>')
+      .replace(/\{o\}/g, '<b>' + escapeHtml(other ? other.name : '') + '</b>')
+      .replace(/\{n\}/g, n)
+      .replace(/\{p\}/g, p);
+  }
+
+  function showToast(html){
+    var toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerHTML = html;
+    screenView.appendChild(toast);
+    setTimeout(function(){ toast.remove(); }, 4200);
+  }
+
   function celebrate(before, after, old, now){
     var newLeader = after[0] && after[0].score > 0 && before[0].id !== after[0].id;
     if(newLeader){
@@ -653,26 +711,39 @@
       if(first) first.classList.add('glow');
       var b = document.createElement('div');
       b.className = 'banner';
-      b.innerHTML = '<p class="b-kicker label">Nouvelle équipe en tête</p><p class="b-name">' + escapeHtml(after[0].name) + '</p>';
+      b.innerHTML = '<p class="b-kicker label">Nouvelle équipe en tête</p>' +
+        '<p class="b-name">' + escapeHtml(after[0].name) + '</p>' +
+        '<p class="b-msg">' + message('leader', after[0], before[0]) + '</p>';
       screenView.appendChild(b);
-      setTimeout(function(){ b.remove(); }, 3700);
+      setTimeout(function(){ b.remove(); }, 4200);
       stars();
       return;
     }
-    // Otherwise: the team that climbed the most places.
+
+    // Otherwise one short message, the most striking change first.
     var best = null;
     after.forEach(function(t){
       var up = old[t.id].pos - now[t.id].pos;
       if(up > 0 && (!best || up > best.up)) best = { team: t, up: up };
     });
-    if(!best) return;
-    var passed = before[now[best.team.id].pos];
-    var toast = document.createElement('div');
-    toast.className = 'toast';
-    toast.innerHTML = '<b>' + escapeHtml(best.team.name) + '</b> ' +
-      (best.up === 1 && passed ? 'passe devant <b>' + escapeHtml(passed.name) + '</b>' : 'gagne ' + best.up + ' places');
-    screenView.appendChild(toast);
-    setTimeout(function(){ toast.remove(); }, 3700);
+    if(best){
+      var passed = before[now[best.team.id].pos];
+      showToast(best.up === 1 ? message('overtake', best.team, passed) : message('climb', best.team, null, best.up));
+      return;
+    }
+
+    var gains = after.map(function(t){ return { team: t, d: t.score - old[t.id].team.score }; });
+    var loss = gains.filter(function(g){ return g.d < 0; }).sort(function(a, b){ return a.d - b.d; })[0];
+    if(loss){ showToast(message('minus', loss.team, null, 0, -loss.d)); return; }
+
+    var top = gains.slice().sort(function(a, b){ return b.d - a.d; })[0];
+    if(top && top.d >= 60){ showToast(message('big', top.team, null, 0, top.d)); return; }
+
+    var lead = after[0], second = after[1];
+    if(lead && second && lead.score > 0
+       && lead.score - second.score > old[lead.id].team.score - old[second.id].team.score){
+      showToast(message('lead', lead));
+    }
   }
 
   function stars(){

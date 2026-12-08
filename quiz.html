@@ -47,11 +47,11 @@
   .btn.ghost{ background:transparent; border-color:var(--line); color:var(--ink-dim); }
 
   /* ---------- Control mode (phone) ---------- */
-  .control{ max-width:620px; margin:0 auto; padding:34px 16px 80px; }
+  .control{ max-width:620px; margin:0 auto; padding:34px 16px 150px; }
   .control-head{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
   .control-head a.back{ color:var(--ink-dim); font-style:italic; text-decoration:none; font-size:.9rem; }
   .control h1{ font-weight:500; font-size:2rem; color:var(--gold-light); margin:22px 0 4px; }
-  .control .sub{ color:var(--ink-dim); font-style:italic; margin:0 0 24px; }
+  .control .sub{ color:var(--ink-dim); font-style:italic; margin:0 0 24px; line-height:1.5; }
   .add-row{ display:flex; gap:10px; margin-bottom:10px; }
   .add-row input{
     flex:1; min-width:0; background:transparent; border:none; border-bottom:1px solid var(--line);
@@ -64,8 +64,9 @@
 
   .team{ border-top:1px solid var(--line); padding:18px 0 20px; }
   .team-top{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
-  .team-name{ font-size:1.35rem; color:var(--ink); background:none; border:none; padding:0; text-align:left; overflow-wrap:anywhere; }
-  .team-score{ font-family:'Marcellus', serif; font-size:2rem; color:var(--gold-light); flex-shrink:0; }
+  .team-name{ font-size:1.35rem; color:var(--ink); overflow-wrap:anywhere; }
+  .team-score{ font-family:'Marcellus', serif; font-size:2rem; color:var(--ink); flex-shrink:0; text-align:right; }
+  .team-pending{ display:block; font-size:1rem; color:var(--gold-light); font-family:'Cormorant Garamond', serif; font-style:italic; }
   .pts{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:14px; }
   .pts button{
     background:rgba(110,29,40,.45); border:1px solid rgba(140,42,55,.9); color:var(--ink);
@@ -82,35 +83,42 @@
     background:rgba(95,107,58,.35); border:1px solid var(--olive); color:var(--ink);
     font-family:'Marcellus', serif; font-size:.9rem; padding:0 16px; border-radius:2px;
   }
-  .team-actions{ display:flex; gap:18px; margin-top:12px; }
+  .team-actions{ display:flex; flex-wrap:wrap; gap:18px; margin-top:12px; }
   .link-btn{ background:none; border:none; padding:0; color:var(--ink-dim); font-style:italic; font-size:.9rem; text-decoration:underline; text-underline-offset:3px; }
   .empty{ color:var(--ink-dim); font-style:italic; text-align:center; padding:30px 0; border-top:1px solid var(--line); }
 
+  .send-bar{
+    position:fixed; left:0; right:0; bottom:0; z-index:5;
+    background:rgba(14,5,6,.94); border-top:1px solid var(--line);
+    padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+  .send-bar-inner{ max-width:620px; margin:0 auto; }
+  .send-summary{ font-style:italic; color:var(--ink-dim); font-size:.92rem; margin:0 0 8px; text-align:center; }
+  .send-btn{
+    width:100%; background:linear-gradient(180deg, #c9a75f, #9c7a3c); color:#2a0d12; border:none; border-radius:2px;
+    padding:16px; font-family:'Marcellus', serif; font-size:.85rem; letter-spacing:.2em; text-transform:uppercase;
+  }
+  .send-btn.idle{ background:transparent; color:var(--ink-dim); border:1px solid var(--line); }
+
   /* ---------- Screen mode (projector) ---------- */
-  .screen{ min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:4vh 4vw 5vh; }
+  .screen{ min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:4vh 4vw 5vh; position:relative; overflow:hidden; }
   .screen .kicker{ color:var(--gold); font-size:clamp(.8rem, 1.4vw, 1.2rem); margin:0; }
   .screen h1{ font-weight:500; font-size:clamp(2.2rem, 5vw, 4.6rem); color:var(--ink); margin:.6vh 0 0; }
   .screen .rule{ width:80px; height:1px; background:var(--gold); opacity:.6; margin:2.4vh auto 4vh; }
   .podium{ display:flex; align-items:flex-end; justify-content:center; gap:2vw; width:100%; max-width:1200px; }
-  .step{ flex:1; max-width:340px; text-align:center; display:flex; flex-direction:column; justify-content:flex-end; transition:opacity .4s ease; }
+  .step{ flex:1; max-width:340px; text-align:center; display:flex; flex-direction:column; justify-content:flex-end; }
   .step .name{ font-size:clamp(1.2rem, 2.6vw, 2.4rem); margin-bottom:1.4vh; overflow-wrap:anywhere; line-height:1.15; }
   .step .block{
     display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding-top:2.2vh;
-    border-top:2px solid var(--gold); transition:height .8s cubic-bezier(.2,.8,.2,1);
+    border-top:2px solid var(--gold); position:relative;
   }
   .step .rank{ font-family:'Marcellus', serif; font-size:clamp(.8rem, 1.3vw, 1.1rem); letter-spacing:.2em; opacity:.85; }
-  .step .score{ font-family:'Marcellus', serif; font-size:clamp(2rem, 4.6vw, 4.4rem); line-height:1.1; margin-top:.6vh; }
+  .step .score{ font-family:'Marcellus', serif; font-size:clamp(2rem, 4.6vw, 4.4rem); line-height:1.1; margin-top:.6vh; display:inline-block; }
   .step.first .name{ color:var(--gold-light); }
   .step.first .block{ height:34vh; background:linear-gradient(180deg, #c9a75f, #9c7a3c); color:#2a0d12; border-top-color:var(--gold-light); }
   .step.second .block{ height:25vh; background:linear-gradient(180deg, var(--burgundy-light), var(--burgundy)); }
   .step.third .block{ height:18vh; background:linear-gradient(180deg, var(--olive-light), var(--olive)); }
   .step.vacant{ opacity:.25; }
-  .step.first.glow .block{ animation:glow 1.6s ease; }
-  @keyframes glow{
-    0%{ filter:brightness(1); }
-    25%{ filter:brightness(1.35); }
-    100%{ filter:brightness(1); }
-  }
   .crown{ font-size:clamp(1rem, 2vw, 1.8rem); color:var(--gold-light); margin-bottom:.6vh; }
   .rest{ width:100%; max-width:760px; margin-top:4vh; }
   .rest-row{
@@ -118,14 +126,66 @@
     border-bottom:1px solid var(--line); font-size:clamp(1.1rem, 2vw, 1.8rem);
   }
   .rest-row .pos{ font-family:'Marcellus', serif; color:var(--gold); margin-right:1.4vw; }
-  .rest-row .pts-val{ font-family:'Marcellus', serif; color:var(--gold-light); }
+  .rest-row .score{ font-family:'Marcellus', serif; color:var(--gold-light); display:inline-block; }
   .screen-empty{ color:var(--ink-dim); font-style:italic; font-size:clamp(1.2rem, 2.4vw, 2rem); margin-top:10vh; }
-  .bump{ animation:bump .6s ease; }
-  @keyframes bump{ 0%{ transform:scale(1); } 35%{ transform:scale(1.12); } 100%{ transform:scale(1); } }
+
+  /* Animations */
+  .gain{
+    position:absolute; left:50%; top:-1.2em; transform:translateX(-50%);
+    font-family:'Marcellus', serif; font-size:clamp(1rem, 2.2vw, 2rem); color:var(--gold-light);
+    pointer-events:none; animation:gain 1.8s ease forwards; white-space:nowrap;
+  }
+  .rest-row .gain{ left:auto; right:6vw; top:0; transform:none; }
+  .gain.minus{ color:var(--bad); }
+  @keyframes gain{
+    0%{ opacity:0; margin-top:10px; } 15%{ opacity:1; margin-top:0; }
+    75%{ opacity:1; } 100%{ opacity:0; margin-top:-24px; }
+  }
+  .counting{ color:var(--gold-light); }
+  .step.first .counting{ color:#4a1219; }
+  .climb{
+    display:inline-block; margin-left:.4em; color:var(--olive-light); font-family:'Marcellus', serif;
+    font-size:.7em; animation:fadeout 3.2s ease forwards;
+  }
+  @keyframes fadeout{ 0%,70%{ opacity:1; } 100%{ opacity:0; } }
+  .step.first.glow .block{ animation:glow 2.4s ease; }
+  @keyframes glow{
+    0%{ filter:brightness(1); } 20%{ filter:brightness(1.45); } 45%{ filter:brightness(1.1); }
+    65%{ filter:brightness(1.35); } 100%{ filter:brightness(1); }
+  }
+  .banner{
+    position:absolute; left:50%; top:38%; transform:translate(-50%, -50%); z-index:10;
+    text-align:center; padding:4vh 6vw; background:rgba(14,5,6,.9);
+    border-top:1px solid var(--gold); border-bottom:1px solid var(--gold);
+    animation:banner 3.6s ease forwards; pointer-events:none; white-space:nowrap;
+  }
+  .banner .b-kicker{ color:var(--gold); font-size:clamp(.8rem, 1.5vw, 1.3rem); margin:0 0 1.2vh; }
+  .banner .b-name{ color:var(--gold-light); font-size:clamp(2rem, 5vw, 4.8rem); margin:0; line-height:1.1; }
+  @keyframes banner{
+    0%{ opacity:0; transform:translate(-50%, -40%) scale(.92); }
+    12%{ opacity:1; transform:translate(-50%, -50%) scale(1); }
+    80%{ opacity:1; transform:translate(-50%, -50%) scale(1); }
+    100%{ opacity:0; transform:translate(-50%, -56%) scale(1); }
+  }
+  .toast{
+    position:absolute; left:50%; bottom:5vh; transform:translateX(-50%); z-index:9;
+    color:var(--ink); font-size:clamp(1.1rem, 2.2vw, 2rem); font-style:italic; white-space:nowrap;
+    padding:1.4vh 3vw; border:1px solid var(--line); background:rgba(14,5,6,.88);
+    animation:fadeout 3.6s ease forwards; pointer-events:none;
+  }
+  .toast b{ font-style:normal; font-weight:500; color:var(--gold-light); }
+  .spark{
+    position:absolute; top:-4vh; z-index:8; color:var(--gold-light); pointer-events:none;
+    animation:fall linear forwards;
+  }
+  @keyframes fall{
+    0%{ transform:translateY(0) rotate(0); opacity:0; }
+    10%{ opacity:1; }
+    100%{ transform:translateY(105vh) rotate(260deg); opacity:.2; }
+  }
 
   @media (prefers-reduced-motion: reduce){
-    .step .block, .step{ transition:none; }
-    .bump, .step.first.glow .block{ animation:none; }
+    .gain, .banner, .toast, .spark, .step.first.glow .block{ animation-duration:.01s; }
   }
 </style>
 </head>
@@ -151,7 +211,7 @@
     <a class="btn ghost" href="quiz.html?ecran" target="_blank" rel="noopener">Ouvrir l'écran</a>
   </div>
   <h1>Quiz de la soirée</h1>
-  <p class="sub">Les points apparaissent en direct sur l'écran.</p>
+  <p class="sub">Encode les points de la question, puis touche « Envoyer à l'écran » : le classement se met à jour à ce moment-là.</p>
 
   <div class="add-row">
     <input type="text" id="teamNameInput" maxlength="40" placeholder="Nom de la nouvelle équipe">
@@ -160,11 +220,18 @@
   <p class="note" id="controlNote"></p>
 
   <div class="tools">
-    <button class="btn ghost" id="undoBtn" type="button">Annuler le dernier ajout</button>
+    <button class="btn ghost" id="undoBtn" type="button">Annuler le dernier envoi</button>
     <button class="btn ghost" id="resetBtn" type="button">Remettre les scores à zéro</button>
   </div>
 
   <div id="teamList"></div>
+
+  <div class="send-bar">
+    <div class="send-bar-inner">
+      <p class="send-summary" id="sendSummary">Aucun point en attente.</p>
+      <button class="send-btn idle" id="sendBtn" type="button">Envoyer à l'écran</button>
+    </div>
+  </div>
 </div>
 
 <!-- ---------- Projector: podium ---------- -->
@@ -186,11 +253,13 @@
   var MAX_TEAMS = 10;
   var STEPS = [10, 20, 30, 40, 50, 60];
   var isScreen = /[?&]ecran\b/.test(location.search);
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   firebase.initializeApp(window.FIREBASE_CONFIG);
   var auth = firebase.auth();
   var db = firebase.firestore();
-  // One document holds the whole game: teams, scores and the last actions (for undo).
+  // One document holds the whole game. Each team has a shown score and the
+  // points waiting to be sent; history keeps the last sends, for undo.
   var quizRef = db.collection('quiz').doc('current');
 
   function show(id){
@@ -210,6 +279,8 @@
       .indexOf(String(email || '').toLowerCase()) !== -1;
   }
 
+  function signed(n){ return (n > 0 ? '+' : '') + n; }
+
   function sorted(teams){
     return teams.slice().sort(function(a, b){
       return b.score - a.score || a.createdAt - b.createdAt;
@@ -221,8 +292,10 @@
     if(!isAdmin(user.email)){ show('deniedCard'); return; }
     show(isScreen ? 'screenView' : 'controlView');
     quizRef.onSnapshot(function(snap){
-      var teams = (snap.exists && snap.data().teams) || [];
-      if(isScreen) renderScreen(teams); else renderControl(teams);
+      var teams = ((snap.exists && snap.data().teams) || []).map(function(t){
+        return { id: t.id, name: t.name, score: t.score || 0, pending: t.pending || 0, createdAt: t.createdAt || 0 };
+      });
+      if(isScreen) screenUpdate(teams); else renderControl(teams);
     }, function(err){
       if(!isScreen) setNote('Erreur de chargement : ' + (err.message || err), true);
     });
@@ -234,6 +307,8 @@
   var teamList = document.getElementById('teamList');
   var controlNote = document.getElementById('controlNote');
   var teamNameInput = document.getElementById('teamNameInput');
+  var sendBtn = document.getElementById('sendBtn');
+  var sendSummary = document.getElementById('sendSummary');
   var currentTeams = [];
 
   function setNote(text, bad){
@@ -246,13 +321,16 @@
     return db.runTransaction(function(tx){
       return tx.get(quizRef).then(function(snap){
         var data = snap.exists ? snap.data() : {};
-        var state = { teams: (data.teams || []).slice(), history: (data.history || []).slice() };
+        var state = {
+          teams: (data.teams || []).map(function(t){ return Object.assign({ score: 0, pending: 0 }, t); }),
+          history: (data.history || []).slice()
+        };
         var err = fn(state);
         if(err) throw new Error(err);
         state.history = state.history.slice(-30);
         tx.set(quizRef, { teams: state.teams, history: state.history, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
       });
-    }).catch(function(e){ setNote(e.message || String(e), true); });
+    }).then(function(){ return true; }).catch(function(e){ setNote(e.message || String(e), true); return false; });
   }
 
   function findTeam(state, id){
@@ -260,14 +338,13 @@
     return null;
   }
 
-  function addPoints(id, delta){
+  function addPending(id, delta){
     if(!delta) return;
     change(function(state){
       var t = findTeam(state, id);
       if(!t) return 'Équipe introuvable.';
-      t.score += delta;
-      state.history.push({ id: id, delta: delta });
-    }).then(function(){ setNote(''); });
+      t.pending += delta;
+    }).then(function(ok){ if(ok) setNote(''); });
   }
 
   document.getElementById('addTeamBtn').addEventListener('click', function(){
@@ -275,28 +352,51 @@
     if(!name){ setNote("Écris le nom de l'équipe.", true); return; }
     change(function(state){
       if(state.teams.length >= MAX_TEAMS) return 'Maximum ' + MAX_TEAMS + ' équipes.';
-      state.teams.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name, score: 0, createdAt: Date.now() });
-    }).then(function(){ teamNameInput.value = ''; });
+      state.teams.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name.slice(0, 40), score: 0, pending: 0, createdAt: Date.now() });
+    }).then(function(ok){ if(ok) teamNameInput.value = ''; });
   });
   teamNameInput.addEventListener('keydown', function(e){
     if(e.key === 'Enter') document.getElementById('addTeamBtn').click();
   });
 
+  // Sends every waiting point at once: this is what updates the screen.
+  sendBtn.addEventListener('click', function(){
+    var waiting = currentTeams.filter(function(t){ return t.pending; });
+    if(!waiting.length){ setNote("Aucun point en attente : encode d'abord les points de la question.", true); return; }
+    sendBtn.disabled = true;
+    change(function(state){
+      var deltas = {};
+      state.teams.forEach(function(t){
+        if(t.pending){ deltas[t.id] = t.pending; t.score += t.pending; t.pending = 0; }
+      });
+      if(!Object.keys(deltas).length) return 'Aucun point en attente.';
+      state.history.push({ deltas: deltas });
+    }).then(function(ok){
+      sendBtn.disabled = false;
+      if(ok) setNote("Envoyé ! L'écran affiche le nouveau classement.");
+    });
+  });
+
   document.getElementById('undoBtn').addEventListener('click', function(){
+    if(!window.confirm("Annuler le dernier envoi ? Les points de cet envoi seront retirés de l'écran.")) return;
     change(function(state){
       var last = state.history.pop();
-      if(!last) return "Rien à annuler.";
-      var t = findTeam(state, last.id);
-      if(t) t.score -= last.delta;
-    }).then(function(){ setNote('Dernier ajout annulé.'); });
+      if(!last) return 'Rien à annuler.';
+      var deltas = last.deltas || {};
+      if(last.id) deltas[last.id] = last.delta;
+      Object.keys(deltas).forEach(function(id){
+        var t = findTeam(state, id);
+        if(t) t.score -= deltas[id];
+      });
+    }).then(function(ok){ if(ok) setNote('Dernier envoi annulé.'); });
   });
 
   document.getElementById('resetBtn').addEventListener('click', function(){
     if(!window.confirm('Remettre toutes les équipes à 0 point ?')) return;
     change(function(state){
-      state.teams.forEach(function(t){ t.score = 0; });
+      state.teams.forEach(function(t){ t.score = 0; t.pending = 0; });
       state.history = [];
-    }).then(function(){ setNote('Scores remis à zéro.'); });
+    }).then(function(ok){ if(ok) setNote('Scores remis à zéro.'); });
   });
 
   teamList.addEventListener('click', function(e){
@@ -306,14 +406,19 @@
     var id = card && card.getAttribute('data-id');
     if(!id) return;
 
-    if(btn.hasAttribute('data-pts')){ addPoints(id, Number(btn.getAttribute('data-pts'))); return; }
+    if(btn.hasAttribute('data-pts')){ addPending(id, Number(btn.getAttribute('data-pts'))); return; }
 
     if(btn.hasAttribute('data-custom')){
       var input = card.querySelector('.custom input');
       var val = Math.round(Number(String(input.value).replace(',', '.')));
       if(!val){ setNote('Entre un nombre de points, par exemple 15 ou -10.', true); return; }
       input.value = '';
-      addPoints(id, val);
+      addPending(id, val);
+      return;
+    }
+
+    if(btn.hasAttribute('data-clear')){
+      change(function(state){ var t = findTeam(state, id); if(t) t.pending = 0; });
       return;
     }
 
@@ -331,20 +436,25 @@
       if(!window.confirm('Supprimer l\'équipe « ' + team.name + ' » ?')) return;
       change(function(state){
         state.teams = state.teams.filter(function(t){ return t.id !== id; });
-        state.history = state.history.filter(function(h){ return h.id !== id; });
       });
     }
   });
 
   function renderControl(teams){
     currentTeams = teams;
-    // Keep what is being typed in a custom field while scores update.
+    // Keep what is being typed in a custom field while the list refreshes.
     var typing = {};
     [].forEach.call(teamList.querySelectorAll('.team'), function(card){
       typing[card.getAttribute('data-id')] = card.querySelector('.custom input').value;
     });
     var focused = document.activeElement && document.activeElement.closest && document.activeElement.closest('.team');
     var focusedId = focused && focused.getAttribute('data-id');
+
+    var waiting = teams.filter(function(t){ return t.pending; });
+    sendBtn.className = 'send-btn' + (waiting.length ? '' : ' idle');
+    sendSummary.textContent = waiting.length
+      ? waiting.map(function(t){ return t.name + ' ' + signed(t.pending); }).join(' · ')
+      : 'Aucun point en attente.';
 
     if(!teams.length){
       teamList.innerHTML = '<p class="empty">Aucune équipe pour le moment. Ajoute la première ci-dessus.</p>';
@@ -353,12 +463,16 @@
     teamList.innerHTML = teams.map(function(t){
       return '<div class="team" data-id="' + escapeHtml(t.id) + '">' +
         '<div class="team-top"><span class="team-name">' + escapeHtml(t.name) + '</span>' +
-        '<span class="team-score">' + t.score + '</span></div>' +
+        '<span class="team-score">' + t.score +
+          (t.pending ? '<span class="team-pending">' + signed(t.pending) + ' en attente</span>' : '') +
+        '</span></div>' +
         '<div class="pts">' + STEPS.map(function(p){ return '<button type="button" data-pts="' + p + '">+' + p + '</button>'; }).join('') + '</div>' +
         '<div class="custom"><input type="text" inputmode="numeric" placeholder="Autre (ex. 15 ou -10)" aria-label="Points au choix">' +
         '<button type="button" data-custom>Ajouter</button></div>' +
-        '<div class="team-actions"><button type="button" class="link-btn" data-rename>Renommer</button>' +
-        '<button type="button" class="link-btn" data-remove>Supprimer</button></div>' +
+        '<div class="team-actions">' +
+          (t.pending ? '<button type="button" class="link-btn" data-clear>Effacer les points en attente</button>' : '') +
+          '<button type="button" class="link-btn" data-rename>Renommer</button>' +
+          '<button type="button" class="link-btn" data-remove>Supprimer</button></div>' +
       '</div>';
     }).join('');
     [].forEach.call(teamList.querySelectorAll('.team'), function(card){
@@ -372,17 +486,30 @@
   // =====================================================================
   // Projector
   // =====================================================================
+  var screenView = document.getElementById('screenView');
   var podium = document.getElementById('podium');
   var rest = document.getElementById('rest');
   var screenEmpty = document.getElementById('screenEmpty');
-  var lastLeader = null;
-  var lastScores = {};
+  var shown = null;        // the list currently on screen (sorted)
+  var busy = false;        // an animation sequence is running
+  var queued = null;       // latest update received during an animation
 
-  function renderScreen(teams){
+  // Only the sent scores matter here: waiting points never reach the screen.
+  function signature(list){
+    return list.map(function(t){ return t.id + ':' + t.name + ':' + t.score; }).join('|');
+  }
+
+  function screenUpdate(teams){
     var list = sorted(teams);
+    if(busy){ queued = list; return; }
+    if(shown && signature(shown) === signature(list)) return;
+    if(!shown || reduceMotion){ drawLayout(list); shown = list; return; }
+    playSequence(shown, list);
+  }
+
+  function drawLayout(list){
     screenEmpty.hidden = list.length > 0;
     podium.hidden = !list.length;
-
     // Podium order on screen: 2nd, 1st, 3rd.
     var places = [
       { cls: 'second', team: list[1], rank: '2e' },
@@ -391,33 +518,175 @@
     ];
     podium.innerHTML = places.map(function(p){
       var t = p.team;
-      return '<div class="step ' + p.cls + (t ? '' : ' vacant') + '" data-id="' + (t ? escapeHtml(t.id) : '') + '">' +
+      var id = t ? escapeHtml(t.id) : '';
+      return '<div class="step ' + p.cls + (t ? '' : ' vacant') + '">' +
         (p.cls === 'first' && t ? '<div class="crown" aria-hidden="true">&#9733;</div>' : '') +
-        '<div class="name">' + (t ? escapeHtml(t.name) : '&nbsp;') + '</div>' +
+        '<div class="name" data-name="' + id + '">' + (t ? escapeHtml(t.name) : '&nbsp;') + '</div>' +
         '<div class="block"><span class="rank">' + p.rank + '</span>' +
-        '<span class="score">' + (t ? t.score : '') + '</span></div></div>';
+        '<span class="score" data-score="' + id + '">' + (t ? t.score : '') + '</span></div></div>';
     }).join('');
-
     rest.innerHTML = list.slice(3).map(function(t, i){
-      return '<div class="rest-row" data-id="' + escapeHtml(t.id) + '"><span><span class="pos">' + (i + 4) + '</span>' +
-        escapeHtml(t.name) + '</span><span class="pts-val">' + t.score + '</span></div>';
+      var id = escapeHtml(t.id);
+      return '<div class="rest-row" data-row="' + id + '"><span data-name="' + id + '"><span class="pos">' + (i + 4) + '</span>' +
+        escapeHtml(t.name) + '</span><span class="score" data-score="' + id + '">' + t.score + '</span></div>';
     }).join('');
+  }
 
-    // Little animations: a score that changed bumps, a new leader shines.
-    list.forEach(function(t){
-      if(lastScores[t.id] !== undefined && lastScores[t.id] !== t.score){
-        var el = document.querySelector('[data-id="' + t.id + '"] .score, [data-id="' + t.id + '"] .pts-val');
-        if(el) el.classList.add('bump');
+  function byId(list){
+    var m = {};
+    list.forEach(function(t, i){ m[t.id] = { team: t, pos: i }; });
+    return m;
+  }
+
+  function el(attr, id){ return screenView.querySelector('[' + attr + '="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'); }
+
+  // 1. scores count up where they are, 2. teams glide to their new place,
+  // 3. a new leader gets a banner and falling stars, otherwise the best
+  // climber gets a short message.
+  function playSequence(before, after){
+    busy = true;
+    var old = byId(before), now = byId(after);
+    var sameTeams = before.length === after.length && after.every(function(t){ return old[t.id]; });
+    if(!sameTeams){ finish(after); return; }
+
+    var changed = after.filter(function(t){ return old[t.id].team.score !== t.score; });
+    changed.forEach(function(t){
+      var from = old[t.id].team.score, to = t.score;
+      var scoreEl = el('data-score', t.id);
+      if(!scoreEl) return;
+      countUp(scoreEl, from, to, 1300);
+      var holder = scoreEl.closest('.block') || scoreEl.closest('.rest-row');
+      if(holder){
+        var g = document.createElement('span');
+        g.className = 'gain' + (to < from ? ' minus' : '');
+        g.textContent = signed(to - from);
+        holder.appendChild(g);
       }
     });
-    var leader = list[0] && list[0].score > 0 ? list[0].id : null;
-    if(leader && lastLeader !== null && leader !== lastLeader){
+
+    var orderChanged = before.some(function(t, i){ return after[i].id !== t.id; });
+    var renamed = after.some(function(t){ return old[t.id].team.name !== t.name; });
+
+    setTimeout(function(){
+      if(!orderChanged){
+        if(renamed) drawLayout(after);
+        finish(after);
+        return;
+      }
+      glide(after);
+      markClimbers(before, after, old, now);
+      setTimeout(function(){
+        celebrate(before, after, old, now);
+        finish(after, 3600);
+      }, 1000);
+    }, changed.length ? 1700 : 0);
+  }
+
+  function finish(list, delay){
+    setTimeout(function(){
+      if(!delay) drawLayout(list);
+      shown = list;
+      busy = false;
+      if(queued){ var q = queued; queued = null; screenUpdate(q); }
+    }, delay || 0);
+  }
+
+  function countUp(node, from, to, ms){
+    var start = null;
+    node.classList.add('counting');
+    function frame(ts){
+      if(start === null) start = ts;
+      var k = Math.min(1, (ts - start) / ms);
+      var eased = 1 - Math.pow(1 - k, 3);
+      node.textContent = Math.round(from + (to - from) * eased);
+      if(k < 1) requestAnimationFrame(frame); else node.classList.remove('counting');
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // FLIP: remember where each name and score was, redraw in the new order,
+  // then start each one from its old place and let it slide to the new one.
+  function glide(after){
+    var rects = {};
+    after.forEach(function(t){
+      var n = el('data-name', t.id), s = el('data-score', t.id);
+      rects[t.id] = { n: n && n.getBoundingClientRect(), s: s && s.getBoundingClientRect() };
+    });
+    drawLayout(after);
+    after.forEach(function(t){
+      [['data-name', 'n'], ['data-score', 's']].forEach(function(pair){
+        var node = el(pair[0], t.id), from = rects[t.id][pair[1]];
+        if(!node || !from) return;
+        var to = node.getBoundingClientRect();
+        var dx = from.left - to.left, dy = from.top - to.top;
+        if(!dx && !dy) return;
+        node.style.display = 'inline-block';
+        node.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+        node.style.transition = 'none';
+        requestAnimationFrame(function(){
+          requestAnimationFrame(function(){
+            node.style.transition = 'transform .9s cubic-bezier(.2,.8,.2,1)';
+            node.style.transform = '';
+          });
+        });
+      });
+    });
+  }
+
+  function markClimbers(before, after, old, now){
+    after.forEach(function(t){
+      var up = old[t.id].pos - now[t.id].pos;
+      if(up <= 0) return;
+      var n = el('data-name', t.id);
+      if(!n) return;
+      var c = document.createElement('span');
+      c.className = 'climb';
+      c.textContent = '▲' + up;
+      n.appendChild(c);
+    });
+  }
+
+  function celebrate(before, after, old, now){
+    var newLeader = after[0] && after[0].score > 0 && before[0].id !== after[0].id;
+    if(newLeader){
       var first = podium.querySelector('.step.first');
       if(first) first.classList.add('glow');
+      var b = document.createElement('div');
+      b.className = 'banner';
+      b.innerHTML = '<p class="b-kicker label">Nouvelle équipe en tête</p><p class="b-name">' + escapeHtml(after[0].name) + '</p>';
+      screenView.appendChild(b);
+      setTimeout(function(){ b.remove(); }, 3700);
+      stars();
+      return;
     }
-    if(leader || lastLeader === null) lastLeader = leader || '';
-    lastScores = {};
-    list.forEach(function(t){ lastScores[t.id] = t.score; });
+    // Otherwise: the team that climbed the most places.
+    var best = null;
+    after.forEach(function(t){
+      var up = old[t.id].pos - now[t.id].pos;
+      if(up > 0 && (!best || up > best.up)) best = { team: t, up: up };
+    });
+    if(!best) return;
+    var passed = before[now[best.team.id].pos];
+    var toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerHTML = '<b>' + escapeHtml(best.team.name) + '</b> ' +
+      (best.up === 1 && passed ? 'passe devant <b>' + escapeHtml(passed.name) + '</b>' : 'gagne ' + best.up + ' places');
+    screenView.appendChild(toast);
+    setTimeout(function(){ toast.remove(); }, 3700);
+  }
+
+  function stars(){
+    for(var i = 0; i < 36; i++){
+      var s = document.createElement('span');
+      s.className = 'spark';
+      s.textContent = i % 3 ? '✦' : '★';
+      s.style.left = (Math.random() * 100) + 'vw';
+      s.style.fontSize = (10 + Math.random() * 22) + 'px';
+      s.style.animationDuration = (2.6 + Math.random() * 2.2) + 's';
+      s.style.animationDelay = (Math.random() * .9) + 's';
+      screenView.appendChild(s);
+      (function(node){ setTimeout(function(){ node.remove(); }, 6000); })(s);
+    }
   }
 })();
 </script>

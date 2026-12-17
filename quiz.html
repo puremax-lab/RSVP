@@ -112,7 +112,7 @@
   .gauge{ height:47vh; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; border-bottom:1px solid var(--gold); }
   .top{ position:relative; }
   .step .score{ display:block; font-family:'Marcellus', serif; font-size:clamp(1.6rem, 3.8vw, 4rem); line-height:1.1; margin-bottom:.6vh; }
-  .fill{ width:66%; border-radius:4px 4px 0 0; background:var(--burgundy-light); transition:height 1.3s cubic-bezier(.2,.8,.2,1); }
+  .fill{ width:66%; border-radius:2px 2px 0 0; background:var(--burgundy-light) linear-gradient(180deg, rgba(255,240,210,.1), rgba(14,5,6,.42)); transition:height 1.3s cubic-bezier(.2,.8,.2,1); }
   .step .rank{ display:block; margin-top:1.2vh; font-family:'Marcellus', serif; font-size:clamp(.8rem, 1.3vw, 1.2rem); letter-spacing:.2em; color:var(--gold); }
   .step .name{ font-size:clamp(.95rem, 1.9vw, 2rem); margin-top:.4vh; overflow-wrap:anywhere; line-height:1.15; }
   .step.first .name, .step.first .score{ color:var(--gold-light); }
@@ -535,7 +535,7 @@
   // Each team of the evening keeps its own colour, whatever its place.
   function colorOf(team){
     var known = Bingo.TEAMS.filter(function(t){ return t.id === team.id || sameName(t, team); })[0];
-    return known ? ';background:' + known.color : '';
+    return known ? ';background-color:' + known.color : '';
   }
 
   // Bars are compared with the leader's, and with at least 100 points so that

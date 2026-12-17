@@ -411,8 +411,10 @@
       fullscreen(true);
     });
     document.addEventListener('keydown', function(e){
+      if(skip && (e.key === ' ' || e.key === 'Enter')){ e.preventDefault(); skip(); }
       if(e.key === 'f' || e.key === 'F') fullscreen(!document.fullscreenElement);
     });
+    stage.addEventListener('click', function(){ if(skip) skip(); });
     window.addEventListener('resize', fit);
     fit();
   }
@@ -521,12 +523,16 @@
     });
   }
 
+  // Announcements leave by themselves; a click, the space bar or Enter on the
+  // projected screen passes them at once.
+  var skip = null;
+
   function announce(kind, title, who, text, ms){
     var box = document.createElement('section');
     box.className = 'announce ' + kind;
     box.innerHTML = '<div class="big">' + ICONS[kind] + '</div><h2 class="script">' + esc(title) + '</h2><p class="who slab">' + esc(who) + '</p><p>' + esc(text).replace(/ ([:!?])/g, '&nbsp;$1') + '</p>';
     $('overlay').appendChild(box);
-    return wait(ms).then(function(){ box.classList.add('out'); return wait(350); }).then(function(){ box.remove(); });
+    return Promise.race([wait(ms), new Promise(function(r){ skip = r; })]).then(function(){ skip = null; box.classList.add('out'); return wait(350); }).then(function(){ box.remove(); });
   }
   function flash(id){
     var el = stage.querySelector('[data-team="' + id + '"]');
@@ -565,7 +571,7 @@
     },
     bingo: function(e){
       flash(e.team); sound('bingo'); particles('confetti', 260);
-      return announce('bingo', 'BINGO !', name(e.team), '+10 points', 3600);
+      return announce('bingo', 'BINGO !', name(e.team), '+10 points', 6000);
     },
     challenge: function(){
       if(state.screen !== 'challenge') return null;
@@ -590,7 +596,7 @@
   };
   function prize(e, more){
     var t = PRIZE_TEXT[e.type];
-    return announce(e.type, t.title, name(e.team), t.screen + (more || ''), 4600);
+    return announce(e.type, t.title, name(e.team), t.screen + (more || ''), 8000);
   }
 
   // ---------- Confetti, stars and snow ----------

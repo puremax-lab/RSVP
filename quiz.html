@@ -105,17 +105,19 @@
   .screen .kicker{ color:var(--gold); font-size:clamp(.8rem, 1.4vw, 1.2rem); margin:0; }
   .screen h1{ font-weight:500; font-size:clamp(2.2rem, 5vw, 4.6rem); color:var(--ink); margin:.6vh 0 0; }
   .screen .rule{ width:80px; height:1px; background:var(--gold); opacity:.6; margin:2.4vh auto 4vh; }
-  .podium{ display:flex; align-items:flex-end; justify-content:center; gap:2vw; width:100%; max-width:1500px; }
+  .podium{ display:flex; align-items:flex-start; justify-content:center; gap:2vw; width:100%; max-width:1500px; }
   .step{ flex:1 1 0; min-width:0; max-width:270px; text-align:center; position:relative; }
-  .step .name{ font-size:clamp(.95rem, 1.9vw, 2rem); margin-bottom:.8vh; overflow-wrap:anywhere; line-height:1.15; }
-  .step .score{ font-family:'Marcellus', serif; font-size:clamp(1.6rem, 3.8vw, 4rem); line-height:1.1; display:inline-block; }
-  /* The gauge fills up with the score; the leader sets the scale. */
-  .gauge{ height:40vh; margin:1.2vh auto 0; width:72%; border:1px solid var(--gold); background:rgba(184,147,79,.07); display:flex; align-items:flex-end; }
-  .fill{ width:100%; background:linear-gradient(180deg, var(--burgundy-light), var(--burgundy)); transition:height 1.3s cubic-bezier(.2,.8,.2,1); }
+  /* Bars have no frame: nothing to fill up, so no bar looks like a finish line.
+     The score rides on top of its bar, and the star on the leader's. */
+  .gauge{ height:47vh; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; border-bottom:1px solid var(--gold); }
+  .top{ position:relative; }
+  .step .score{ display:block; font-family:'Marcellus', serif; font-size:clamp(1.6rem, 3.8vw, 4rem); line-height:1.1; margin-bottom:.6vh; }
+  .fill{ width:66%; border-radius:4px 4px 0 0; background:var(--burgundy-light); transition:height 1.3s cubic-bezier(.2,.8,.2,1); }
   .step .rank{ display:block; margin-top:1.2vh; font-family:'Marcellus', serif; font-size:clamp(.8rem, 1.3vw, 1.2rem); letter-spacing:.2em; color:var(--gold); }
+  .step .name{ font-size:clamp(.95rem, 1.9vw, 2rem); margin-top:.4vh; overflow-wrap:anywhere; line-height:1.15; }
   .step.first .name, .step.first .score{ color:var(--gold-light); }
-  .step.first .gauge{ width:88%; border:3px solid var(--gold-light); }
-  .crown{ font-size:clamp(1rem, 2vw, 1.8rem); color:var(--gold-light); margin-bottom:.4vh; }
+  .step.first .fill{ width:78%; box-shadow:0 0 34px rgba(227,201,138,.35); }
+  .crown{ font-size:clamp(1.4rem, 2.8vw, 2.8rem); line-height:1; color:var(--gold-light); }
   .rest{ width:100%; max-width:760px; margin-top:4vh; }
   .rest-row{
     display:flex; justify-content:space-between; align-items:baseline; padding:1.2vh 1vw;
@@ -131,6 +133,7 @@
     font-family:'Marcellus', serif; font-size:clamp(1rem, 2.2vw, 2rem); color:var(--gold-light);
     pointer-events:none; animation:gain 1.8s ease forwards; white-space:nowrap;
   }
+  .step .gain{ left:100%; top:auto; bottom:.5em; transform:none; margin-left:.3em; }
   .rest-row .gain{ left:auto; right:6vw; top:0; transform:none; }
   .gain.minus{ color:var(--bad); }
   @keyframes gain{
@@ -152,7 +155,7 @@
     position:fixed; left:50%; top:38%; transform:translate(-50%, -50%); z-index:10;
     text-align:center; padding:4vh 6vw; background:rgba(14,5,6,.9);
     border-top:1px solid var(--gold); border-bottom:1px solid var(--gold);
-    animation:banner 4.1s ease forwards; pointer-events:none; white-space:nowrap; max-width:92vw;
+    animation:banner 8s ease forwards; pointer-events:none; white-space:nowrap; max-width:92vw;
   }
   .banner .b-kicker{ color:var(--gold); font-size:clamp(.8rem, 1.5vw, 1.3rem); margin:0 0 1.2vh; }
   .banner .b-name{ color:var(--gold-light); font-size:clamp(2rem, 5vw, 4.8rem); margin:0; line-height:1.1; }
@@ -160,16 +163,17 @@
   .banner .b-msg b{ font-style:normal; font-weight:500; color:var(--gold-light); }
   @keyframes banner{
     0%{ opacity:0; transform:translate(-50%, -40%) scale(.92); }
-    12%{ opacity:1; transform:translate(-50%, -50%) scale(1); }
-    80%{ opacity:1; transform:translate(-50%, -50%) scale(1); }
+    6%{ opacity:1; transform:translate(-50%, -50%) scale(1); }
+    93%{ opacity:1; transform:translate(-50%, -50%) scale(1); }
     100%{ opacity:0; transform:translate(-50%, -56%) scale(1); }
   }
   .toast{
     position:fixed; left:50%; bottom:2.5vh; transform:translateX(-50%); z-index:9;
     color:var(--ink); font-size:clamp(1.1rem, 2.2vw, 2rem); font-style:italic; text-align:center;
     width:max-content; max-width:90vw; padding:1.4vh 3vw; border:1px solid var(--line); background:rgba(14,5,6,.88);
-    animation:fadeout 4.1s ease forwards; pointer-events:none;
+    animation:message 8s ease forwards; pointer-events:none;
   }
+  @keyframes message{ 0%{ opacity:0; } 5%, 93%{ opacity:1; } 100%{ opacity:0; } }
   .toast b{ font-style:normal; font-weight:500; color:var(--gold-light); }
   .spark{
     position:absolute; top:-4vh; z-index:8; color:var(--gold-light); pointer-events:none;
@@ -183,7 +187,8 @@
 
   @media (prefers-reduced-motion: reduce){
     /* Messages still show, they only fade instead of moving. */
-    .banner, .gain{ animation-name:fadeout; }
+    .banner{ animation-name:message; }
+    .gain{ animation-name:fadeout; }
     .fill{ transition:none; }
     .step.first.glow .gauge{ animation:none; }
   }
@@ -235,7 +240,7 @@
   </div>
 </div>
 
-<!-- ---------- Projector: five gauges ---------- -->
+<!-- ---------- Projector: five bars ---------- -->
 <div class="screen" id="screenView" hidden>
   <p class="kicker label">Classement général</p>
   <h1>La Course à l'Étoile</h1>
@@ -533,11 +538,11 @@
     return known ? ';background:' + known.color : '';
   }
 
-  // A full gauge is the leader's score, and at least 100 points so that the
-  // first questions do not fill it at once.
+  // Bars are compared with the leader's, and with at least 100 points so that
+  // the first points of the evening stay small.
   function level(team, list){
-    var top = list.reduce(function(m, t){ return Math.max(m, t.score); }, 100);
-    return Math.max(0, Math.round(team.score / top * 1000) / 10);
+    var best = list.reduce(function(m, t){ return Math.max(m, t.score); }, 100);
+    return Math.max(.6, Math.round(team.score / best * 330) / 10) + 'vh';
   }
 
   function drawLayout(list){
@@ -555,11 +560,12 @@
     podium.innerHTML = places.map(function(p){
       var t = p.team, id = escapeHtml(t.id);
       return '<div class="step ' + p.cls + '" data-item="' + id + '">' +
+        '<div class="gauge"><div class="top">' +
         (p.cls === 'first' && t.score > 0 ? '<div class="crown" aria-hidden="true">&#9733;</div>' : '') +
-        '<div class="name" data-name="' + id + '">' + escapeHtml(t.name) + '</div>' +
-        '<span class="score" data-score="' + id + '">' + t.score + '</span>' +
-        '<div class="gauge"><div class="fill" data-fill="' + id + '" style="height:' + level(t, list) + '%' + colorOf(t) + '"></div></div>' +
-        '<span class="rank">' + p.rank + '</span></div>';
+        '<span class="score" data-score="' + id + '">' + t.score + '</span></div>' +
+        '<div class="fill" data-fill="' + id + '" style="height:' + level(t, list) + colorOf(t) + '"></div></div>' +
+        '<span class="rank">' + p.rank + '</span>' +
+        '<div class="name" data-name="' + id + '">' + escapeHtml(t.name) + '</div></div>';
     }).join('');
     rest.innerHTML = list.slice(5).map(function(t, i){
       var id = escapeHtml(t.id);
@@ -587,7 +593,7 @@
 
     after.forEach(function(t){
       var fill = el('data-fill', t.id);
-      if(fill) fill.style.height = level(t, after) + '%';
+      if(fill) fill.style.height = level(t, after);
     });
 
     var changed = after.filter(function(t){ return old[t.id].team.score !== t.score; });
@@ -596,7 +602,7 @@
       var scoreEl = el('data-score', t.id);
       if(!scoreEl) return;
       countUp(scoreEl, from, to, 1300);
-      var holder = scoreEl.closest('[data-item]');
+      var holder = scoreEl.closest('.top') || scoreEl.closest('.rest-row');
       if(holder){
         var g = document.createElement('span');
         g.className = 'gain' + (to < from ? ' minus' : '');
@@ -660,7 +666,7 @@
       var node = el('data-item', t.id), from = rects[t.id];
       if(!node || !from) return;
       var to = node.getBoundingClientRect();
-      var dx = from.left - to.left, dy = from.bottom - to.bottom;
+      var dx = from.left - to.left, dy = from.top - to.top;
       if(!dx && !dy) return;
       node.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
       requestAnimationFrame(function(){
@@ -732,12 +738,31 @@
       .replace(/\{p\}/g, p);
   }
 
+  // One message at a time. It leaves by itself after 8 seconds, or at once
+  // with a click, the space bar or Enter on the projected screen.
+  var currentMessage = null;
+  function closeMessage(){
+    if(currentMessage) currentMessage.remove();
+    currentMessage = null;
+  }
+  function showMessage(node){
+    closeMessage();
+    currentMessage = node;
+    screenView.appendChild(node);
+    setTimeout(function(){ if(currentMessage === node) closeMessage(); }, 8000);
+  }
+  screenView.addEventListener('click', closeMessage);
+  document.addEventListener('keydown', function(e){
+    if(!isScreen || !currentMessage || (e.key !== ' ' && e.key !== 'Enter')) return;
+    e.preventDefault();
+    closeMessage();
+  });
+
   function showToast(html){
     var toast = document.createElement('div');
     toast.className = 'toast';
     toast.innerHTML = html;
-    screenView.appendChild(toast);
-    setTimeout(function(){ toast.remove(); }, 4200);
+    showMessage(toast);
   }
 
   function celebrate(before, after, old, now){
@@ -750,8 +775,7 @@
       b.innerHTML = '<p class="b-kicker label">Nouvelle équipe en tête</p>' +
         '<p class="b-name">' + escapeHtml(after[0].name) + '</p>' +
         '<p class="b-msg">' + message('leader', after[0], before[0]) + '</p>';
-      screenView.appendChild(b);
-      setTimeout(function(){ b.remove(); }, 4200);
+      showMessage(b);
       stars();
       return;
     }

@@ -11,6 +11,7 @@
   var isLocal = params.has('local') || typeof firebase === 'undefined';
   var KEY = isTest ? 'cp2_bingo_test' : 'cp2_bingo';
   var SPIN_MS = 2600;
+  var EVENING = GameShow.game('bingo').points;   // overall ranking points, 1st to 5th
 
   var $ = function(id){ return document.getElementById(id); };
   var notice = $('notice'), host = $('host'), stage = $('stage');
@@ -187,13 +188,23 @@
   }
 
   function sendToEvening(button){
-    var evening = firebase.firestore().collection('quiz').doc('current');
+    var eveningRef = firebase.firestore().collection('quiz').doc('current');
     button.disabled = true;
     firebase.firestore().runTransaction(function(tx){
-      return tx.get(evening).then(function(snap){
-        tx.set(evening, B.addToEvening(snap.exists ? snap.data() : null, state.order), { merge: true });
+      return tx.get(eveningRef).then(function(snap){
+        var evening = GameShow.normalize(snap.exists ? snap.data() : {});
+        if(!evening.teams.length) evening.teams = B.quizTeams();
+        // Bingo teams are found in the overall ranking by their name.
+        var order = state.order.map(function(id){
+          var t = evening.teams.filter(function(x){ return x.id === id || x.name.trim().toLowerCase() === name(id).toLowerCase(); })[0];
+          if(!t) throw new Error(name(id) + " : équipe introuvable dans le classement général. Ouvre sa page et touche « Mettre les 5 équipes du bingo ».");
+          return t.id;
+        });
+        var err = GameShow.transfer(evening, 'bingo', order);
+        if(err) throw new Error(err);
+        tx.set(eveningRef, evening);
       });
-    }).then(function(){ say('Points ajoutés au classement général.'); })
+    }).then(function(){ say("Points ajoutés au classement général, en attente. Touche « Envoyer à l'écran » dans sa page pour les révéler."); })
       .catch(function(err){ say(err.message || String(err)); })
       .then(function(){ button.disabled = false; });
   }
@@ -292,7 +303,7 @@
         }).join('') + '</div></section>' + finishHtml();
     } else {
       h += '<section class="block"><h2 class="slab">Classement final</h2>' + s.order.map(function(id, i){
-        return '<div class="row"><div class="n">' + (i + 1) + '. ' + esc(name(id)) + '<small>' + s.scores[id] + ' points au bingo</small></div><div class="s slab">' + (B.FINAL_POINTS[i] ? '+' : '') + B.FINAL_POINTS[i] + '</div></div>';
+        return '<div class="row"><div class="n">' + (i + 1) + '. ' + esc(name(id)) + '<small>' + s.scores[id] + ' points au bingo</small></div><div class="s slab">' + (EVENING[i] ? '+' : '') + EVENING[i] + '</div></div>';
       }).join('') + '<p style="margin-top:14px">' + (isTest ? "En mode test, ces points ne partent pas au classement général."
         : ref ? 'Ajoute ces points au <a class="textlink" href="quiz.html">classement général de la soirée</a>, une seule fois.'
         : 'Sans Internet, ces points sont à encoder plus tard dans le classement général de la soirée.') + '</p>' +
@@ -503,7 +514,7 @@
 
   function showFinal(animated){
     showFull('final', '<h2 class="script">Classement du Bingo Battle</h2><ol>' + state.order.map(function(id, i){
-      return '<li class="slab' + (animated ? '' : ' in') + '" style="--team:' + B.team(id).color + '"><b>' + (i + 1) + '</b>' + esc(name(id)) + '<span>' + state.scores[id] + ' au bingo</span><em>' + (B.FINAL_POINTS[i] ? '+' : '') + B.FINAL_POINTS[i] + '</em></li>';
+      return '<li class="slab' + (animated ? '' : ' in') + '" style="--team:' + B.team(id).color + '"><b>' + (i + 1) + '</b>' + esc(name(id)) + '<span>' + state.scores[id] + ' au bingo</span><em>' + (EVENING[i] ? '+' : '') + EVENING[i] + '</em></li>';
     }).join('') + '</ol>');
   }
 

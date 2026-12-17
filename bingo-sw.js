@@ -1,7 +1,7 @@
 // Keeps the bingo usable without a connection once it has been opened online.
 // Registered for bingo.html only: the rest of the site is not affected.
-var CACHE = 'bingo-v1';
-var CORE = ['bingo.html', 'bingo.js', 'bingo-engine.js', 'firebase-config.js',
+var CACHE = 'bingo-v2';
+var CORE = ['bingo.html', 'bingo.js', 'bingo-engine.js', 'game-show.js', 'firebase-config.js',
   'images/bingo/stage.webp', 'images/bingo/logo.webp', 'images/bingo/cage.webp'];
 
 self.importScripts('bingo-engine.js');

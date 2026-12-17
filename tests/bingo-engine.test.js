@@ -54,16 +54,6 @@ test('a locked team cannot score until the penalty ends or is lifted', () => {
   assert.equal(run(s, 'draw', 'draw', 'draw', bingo).scores.lutins, 10);
 });
 
-test('the final points join the overall ranking once', () => {
-  const quiz = { teams: B.quizTeams().map(t => ({ ...t, id: 'x' + t.id, score: 50, pending: 5 })), history: [] };
-  const after = B.addToEvening(quiz, ORDER);
-  assert.deepEqual(after.teams.map(t => t.score), [90, 80, 70, 60, 50]);
-  assert.ok(after.teams.every(t => t.pending === 5));
-  assert.throws(() => B.addToEvening(after, ORDER), /déjà/);
-  assert.throws(() => B.addToEvening({ teams: [{ id: 'a', name: 'Autre' }] }, ORDER), /introuvable/);
-  assert.equal(B.addToEvening(null, ORDER).teams[0].score, 40);
-});
-
 test('the snow storm covers one draw only', () => {
   let s = run(ranked(), { type: 'announce', card: '1-snow' }, 'draw');
   assert.deepEqual(B.activePenalties(s).map(p => [p.kind, p.team]), [['snow', 'epices']]);

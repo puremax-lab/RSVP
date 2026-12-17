@@ -120,8 +120,6 @@
   .spinning .bulb:nth-child(even){ animation-delay:.12s; }
   .reveal .disc img{ animation:pop .7s cubic-bezier(.2,1.5,.4,1); }
   @keyframes pop{ from{ transform:scale(.3) rotate(-14deg); } }
-  .shake{ animation:shake .18s linear infinite; }
-  @keyframes shake{ 25%{ transform:translate(-5px,3px) rotate(-2deg); } 75%{ transform:translate(5px,-3px) rotate(2deg); } }
   .symbol-name{ margin:24px 0 0; min-height:150px; font-size:62px; line-height:1.15; color:var(--white); }
 
   .history{ position:absolute; right:76px; top:232px; width:500px; height:746px; padding:20px 22px; background:rgba(43,3,7,.82); border-radius:10px; }
@@ -180,7 +178,7 @@
   .curtain p{ margin:0; font-size:26px; }
 
   @media (prefers-reduced-motion: reduce){
-    .bulb, .shake, .announce .big{ animation:none !important; }
+    .bulb, .announce .big{ animation:none !important; }
   }
 </style>
 </head>
@@ -190,6 +188,7 @@
 <main id="stage" hidden></main>
 
 <script src="bingo-engine.js"></script>
+<script src="game-show.js"></script>
 <script src="firebase-config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>

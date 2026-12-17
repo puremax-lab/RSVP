@@ -96,7 +96,8 @@
   .meters b span{ font-size:34px; color:var(--cream); }
 
   .teams{ position:absolute; left:76px; top:232px; width:500px; display:grid; gap:14px; }
-  .team{ position:relative; height:138px; padding:0 26px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px; align-items:center; background:rgba(43,3,7,.82); border:3px solid transparent; border-radius:10px; transition:border-color .3s; }
+  .team{ position:relative; height:138px; padding:0 26px 0 36px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px; align-items:center; background:rgba(43,3,7,.82); border:3px solid transparent; border-radius:10px; transition:border-color .3s; }
+  .team::before, .final li::before{ content:''; position:absolute; left:0; top:0; bottom:0; width:20px; background:var(--team); border-radius:7px 0 0 7px; }
   .team .tn{ font-size:31px; line-height:1.15; color:var(--white); }
   .team .ts{ font-size:66px; color:var(--yellow); line-height:1; }
   .team .fx{ display:flex; gap:16px; margin-top:8px; font-size:21px; color:var(--cream); }
@@ -165,7 +166,7 @@
 
   .final h2{ margin:64px 0 34px; font-size:120px; font-weight:400; line-height:1.1; color:var(--yellow); -webkit-text-stroke:14px var(--green); paint-order:stroke fill; }
   .final ol{ list-style:none; width:1240px; margin:0 auto; padding:0; display:grid; gap:14px; text-align:left; }
-  .final li{ height:122px; padding:0 40px; display:grid; grid-template-columns:90px 1fr 250px 250px; align-items:center; background:rgba(43,3,7,.88); border-radius:10px; font-size:40px; color:var(--white); opacity:0; transform:translateX(-90px); transition:.7s cubic-bezier(.2,1,.3,1); }
+  .final li{ position:relative; height:122px; padding:0 40px; display:grid; grid-template-columns:90px 1fr 250px 250px; align-items:center; background:rgba(43,3,7,.88); border-radius:10px; font-size:40px; color:var(--white); opacity:0; transform:translateX(-90px); transition:.7s cubic-bezier(.2,1,.3,1); }
   .final li.in{ opacity:1; transform:none; }
   .final li b{ font-size:54px; color:var(--yellow); }
   .final li span{ font-size:30px; color:var(--cream); text-align:right; font-family:'Noto Serif', serif; }

@@ -14,11 +14,11 @@
   ].map(function(s){ return { id: s[0], name: s[1] }; });
 
   var TEAMS = [
-    { id: 'lutins', name: 'Les Lutins' },
-    { id: 'rennes', name: 'Les Rennes' },
-    { id: 'bonhommes', name: 'Les Bonhommes de neige' },
-    { id: 'epices', name: "Les Pains d'épices" },
-    { id: 'casse', name: 'Les Casse-Noisettes' }
+    { id: 'lutins', name: 'Les Lutins', color: '#8a9a4b' },
+    { id: 'rennes', name: 'Les Rennes', color: '#a2683c' },
+    { id: 'bonhommes', name: 'Les Bonhommes de neige', color: '#a9cfe2' },
+    { id: 'epices', name: "Les Pains d'épices", color: '#f2a03d' },
+    { id: 'casse', name: 'Les Casse-Noisettes', color: '#d0344a' }
   ];
 
   var ROTATIONS = 8;

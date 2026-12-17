@@ -456,7 +456,7 @@
       var own = penalties.filter(function(p){ return p.team === t.id; });
       var gifts = state.cards.filter(function(c){ return c.team === t.id && c.status === 'announced'; });
       var has = function(k){ return own.some(function(p){ return p.kind === k; }); };
-      return '<div class="team' + (has('lock') ? ' locked' : '') + (has('snow') ? ' snowed' : '') + '" data-team="' + t.id + '"><div><div class="tn slab">' + esc(t.name) + '</div><div class="fx">' +
+      return '<div class="team' + (has('lock') ? ' locked' : '') + (has('snow') ? ' snowed' : '') + '" data-team="' + t.id + '" style="--team:' + t.color + '"><div><div class="tn slab">' + esc(t.name) + '</div><div class="fx">' +
         own.map(function(p){ return '<span><i>' + ICONS[p.kind] + '</i>' + penaltyLabel(p) + '</span>'; }).join('') +
         gifts.map(function(c){ return '<span><i>' + ICONS[c.kind] + '</i>' + (c.kind === 'santa' ? 'case bonus' : 'vol en cours') + '</span>'; }).join('') +
         '</div></div><div class="ts slab">' + state.scores[t.id] + '</div></div>';
@@ -502,7 +502,7 @@
 
   function showFinal(animated){
     showFull('final', '<h2 class="script">Classement du Bingo Battle</h2><ol>' + state.order.map(function(id, i){
-      return '<li class="slab' + (animated ? '' : ' in') + '"><b>' + (i + 1) + '</b>' + esc(name(id)) + '<span>' + state.scores[id] + ' au bingo</span><em>' + (B.FINAL_POINTS[i] ? '+' : '') + B.FINAL_POINTS[i] + '</em></li>';
+      return '<li class="slab' + (animated ? '' : ' in') + '" style="--team:' + B.team(id).color + '"><b>' + (i + 1) + '</b>' + esc(name(id)) + '<span>' + state.scores[id] + ' au bingo</span><em>' + (B.FINAL_POINTS[i] ? '+' : '') + B.FINAL_POINTS[i] + '</em></li>';
     }).join('') + '</ol>');
   }
 

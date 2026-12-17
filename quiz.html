@@ -114,9 +114,7 @@
   .fill{ width:100%; background:linear-gradient(180deg, var(--burgundy-light), var(--burgundy)); transition:height 1.3s cubic-bezier(.2,.8,.2,1); }
   .step .rank{ display:block; margin-top:1.2vh; font-family:'Marcellus', serif; font-size:clamp(.8rem, 1.3vw, 1.2rem); letter-spacing:.2em; color:var(--gold); }
   .step.first .name, .step.first .score{ color:var(--gold-light); }
-  .step.first .gauge{ width:88%; border-color:var(--gold-light); }
-  .step.first .fill{ background:linear-gradient(180deg, #e3c98a, #9c7a3c); }
-  .step.third .fill{ background:linear-gradient(180deg, var(--olive-light), var(--olive)); }
+  .step.first .gauge{ width:88%; border:3px solid var(--gold-light); }
   .crown{ font-size:clamp(1rem, 2vw, 1.8rem); color:var(--gold-light); margin-bottom:.4vh; }
   .rest{ width:100%; max-width:760px; margin-top:4vh; }
   .rest-row{
@@ -529,6 +527,12 @@
     playSequence(shown, list);
   }
 
+  // Each team of the evening keeps its own colour, whatever its place.
+  function colorOf(team){
+    var known = Bingo.TEAMS.filter(function(t){ return t.id === team.id || sameName(t, team); })[0];
+    return known ? ';background:' + known.color : '';
+  }
+
   // A full gauge is the leader's score, and at least 100 points so that the
   // first questions do not fill it at once.
   function level(team, list){
@@ -554,7 +558,7 @@
         (p.cls === 'first' && t.score > 0 ? '<div class="crown" aria-hidden="true">&#9733;</div>' : '') +
         '<div class="name" data-name="' + id + '">' + escapeHtml(t.name) + '</div>' +
         '<span class="score" data-score="' + id + '">' + t.score + '</span>' +
-        '<div class="gauge"><div class="fill" data-fill="' + id + '" style="height:' + level(t, list) + '%"></div></div>' +
+        '<div class="gauge"><div class="fill" data-fill="' + id + '" style="height:' + level(t, list) + '%' + colorOf(t) + '"></div></div>' +
         '<span class="rank">' + p.rank + '</span></div>';
     }).join('');
     rest.innerHTML = list.slice(5).map(function(t, i){

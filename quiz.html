@@ -67,11 +67,12 @@
   .team-name{ font-size:1.35rem; color:var(--ink); overflow-wrap:anywhere; }
   .team-score{ font-family:'Marcellus', serif; font-size:2rem; color:var(--ink); flex-shrink:0; text-align:right; }
   .team-pending{ display:block; font-size:1rem; color:var(--gold-light); font-family:'Cormorant Garamond', serif; font-style:italic; }
-  .pts{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:14px; }
+  .pts{ display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-top:14px; }
   .pts button{
     background:rgba(110,29,40,.45); border:1px solid rgba(140,42,55,.9); color:var(--ink);
-    font-family:'Marcellus', serif; font-size:1.05rem; padding:14px 0; border-radius:2px;
+    font-family:'Marcellus', serif; font-size:1rem; padding:12px 0; border-radius:2px;
   }
+  .pts button.minus{ background:transparent; border-color:var(--line); color:var(--ink-dim); }
   .pts button:active{ background:var(--burgundy-light); }
   .custom{ display:flex; gap:8px; margin-top:8px; }
   .custom input{
@@ -258,7 +259,7 @@
 <script>
 (function(){
   var MAX_TEAMS = 10;
-  var STEPS = [10, 20, 30, 40, 50, 60];
+  var STEPS = [10, 20, 30, 40, -10, -20, -30, -40];
   var isScreen = /[?&]ecran\b/.test(location.search);
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -491,8 +492,8 @@
         '<span class="team-score">' + t.score +
           (t.pending ? '<span class="team-pending">' + signed(t.pending) + ' en attente</span>' : '') +
         '</span></div>' +
-        '<div class="pts">' + STEPS.map(function(p){ return '<button type="button" data-pts="' + p + '">+' + p + '</button>'; }).join('') + '</div>' +
-        '<div class="custom"><input type="text" inputmode="numeric" placeholder="Autre (ex. 15 ou -10)" aria-label="Points au choix">' +
+        '<div class="pts">' + STEPS.map(function(p){ return '<button type="button"' + (p < 0 ? ' class="minus"' : '') + ' data-pts="' + p + '">' + signed(p) + '</button>'; }).join('') + '</div>' +
+        '<div class="custom"><input type="text" inputmode="numeric" placeholder="Autre (ex. 15 ou -5)" aria-label="Points au choix">' +
         '<button type="button" data-custom>Ajouter</button></div>' +
         '<div class="team-actions">' +
           (t.pending ? '<button type="button" class="link-btn" data-clear>Effacer les points en attente</button>' : '') +

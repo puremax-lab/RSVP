@@ -169,15 +169,14 @@
   function showStatus(){
     var box = $('status');
     if(!box) return;
-    var off = !ref || !saved;
+    var off = !ref || !saved || !navigator.onLine;
     box.className = 'status' + (off ? ' off' : '');
     box.textContent = !ref ? "Mode sans Internet : ouvre l'écran sur ce même ordinateur."
-      : saved ? "En ligne : l'écran suit en direct."
-      : navigator.onLine ? 'Enregistrement...'
+      : navigator.onLine ? (saved ? "En ligne : l'écran suit en direct." : 'Enregistrement...')
       : "Hors ligne : la partie continue sur cet appareil et sera envoyée au retour d'Internet.";
   }
   window.addEventListener('online', showStatus);
-  window.addEventListener('offline', function(){ saved = false; showStatus(); });
+  window.addEventListener('offline', showStatus);
 
   function send(action){
     try {

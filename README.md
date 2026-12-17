@@ -92,11 +92,3 @@ d'invitation).
 serveur Google la vérifie réellement), mais ce n'est pas un vrai compte
 utilisateur — c'est largement suffisant pour un événement privé entre
 proches, pas pour des données sensibles.
-
----
-
-## Si vous préférez ne rien héberger vous-même
-
-La version publiée sur claude.ai reste disponible et fonctionne tout de
-suite (RSVP envoyé par WhatsApp), sans aucune de ces étapes — c'est
-l'option "zéro configuration".

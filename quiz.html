@@ -612,13 +612,15 @@
     });
 
     var orderChanged = before.some(function(t, i){ return after[i].id !== t.id; });
-    var renamed = after.some(function(t){ return old[t.id].team.name !== t.name; });
+    // The star appears with the first points and leaves when scores are reset.
+    var redraw = after.some(function(t){ return old[t.id].team.name !== t.name; })
+      || (before[0].score > 0) !== (after[0].score > 0);
 
     setTimeout(function(){
       if(!orderChanged){
-        if(renamed) drawLayout(after);
+        if(redraw) drawLayout(after);
         celebrate(before, after, old, now);
-        finish(after, renamed ? 0 : 1);
+        finish(after, 1);
         return;
       }
       glide(after);
@@ -766,6 +768,8 @@
   }
 
   function celebrate(before, after, old, now){
+    // Scores back to zero: a fresh start, nobody gets teased.
+    if(after.every(function(t){ return !t.score; })) return;
     var newLeader = after[0] && after[0].score > 0 && before[0].id !== after[0].id;
     if(newLeader){
       var first = podium.querySelector('.step.first');

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quiz - Christmas Party II</title>
+<title>La Course à l'Étoile - Christmas Party II</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,21 +105,19 @@
   .screen .kicker{ color:var(--gold); font-size:clamp(.8rem, 1.4vw, 1.2rem); margin:0; }
   .screen h1{ font-weight:500; font-size:clamp(2.2rem, 5vw, 4.6rem); color:var(--ink); margin:.6vh 0 0; }
   .screen .rule{ width:80px; height:1px; background:var(--gold); opacity:.6; margin:2.4vh auto 4vh; }
-  .podium{ display:flex; align-items:flex-end; justify-content:center; gap:2vw; width:100%; max-width:1200px; }
-  .step{ flex:1; max-width:340px; text-align:center; display:flex; flex-direction:column; justify-content:flex-end; }
-  .step .name{ font-size:clamp(1.2rem, 2.6vw, 2.4rem); margin-bottom:1.4vh; overflow-wrap:anywhere; line-height:1.15; }
-  .step .block{
-    display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding-top:2.2vh;
-    border-top:2px solid var(--gold); position:relative;
-  }
-  .step .rank{ font-family:'Marcellus', serif; font-size:clamp(.8rem, 1.3vw, 1.1rem); letter-spacing:.2em; opacity:.85; }
-  .step .score{ font-family:'Marcellus', serif; font-size:clamp(2rem, 4.6vw, 4.4rem); line-height:1.1; margin-top:.6vh; display:inline-block; }
-  .step.first .name{ color:var(--gold-light); }
-  .step.first .block{ height:34vh; background:linear-gradient(180deg, #c9a75f, #9c7a3c); color:#2a0d12; border-top-color:var(--gold-light); }
-  .step.second .block{ height:25vh; background:linear-gradient(180deg, var(--burgundy-light), var(--burgundy)); }
-  .step.third .block{ height:18vh; background:linear-gradient(180deg, var(--olive-light), var(--olive)); }
-  .step.vacant{ opacity:.25; }
-  .crown{ font-size:clamp(1rem, 2vw, 1.8rem); color:var(--gold-light); margin-bottom:.6vh; }
+  .podium{ display:flex; align-items:flex-end; justify-content:center; gap:2vw; width:100%; max-width:1500px; }
+  .step{ flex:1 1 0; min-width:0; max-width:270px; text-align:center; position:relative; }
+  .step .name{ font-size:clamp(.95rem, 1.9vw, 2rem); margin-bottom:.8vh; overflow-wrap:anywhere; line-height:1.15; }
+  .step .score{ font-family:'Marcellus', serif; font-size:clamp(1.6rem, 3.8vw, 4rem); line-height:1.1; display:inline-block; }
+  /* The gauge fills up with the score; the leader sets the scale. */
+  .gauge{ height:40vh; margin:1.2vh auto 0; width:72%; border:1px solid var(--gold); background:rgba(184,147,79,.07); display:flex; align-items:flex-end; }
+  .fill{ width:100%; background:linear-gradient(180deg, var(--burgundy-light), var(--burgundy)); transition:height 1.3s cubic-bezier(.2,.8,.2,1); }
+  .step .rank{ display:block; margin-top:1.2vh; font-family:'Marcellus', serif; font-size:clamp(.8rem, 1.3vw, 1.2rem); letter-spacing:.2em; color:var(--gold); }
+  .step.first .name, .step.first .score{ color:var(--gold-light); }
+  .step.first .gauge{ width:88%; border-color:var(--gold-light); }
+  .step.first .fill{ background:linear-gradient(180deg, #e3c98a, #9c7a3c); }
+  .step.third .fill{ background:linear-gradient(180deg, var(--olive-light), var(--olive)); }
+  .crown{ font-size:clamp(1rem, 2vw, 1.8rem); color:var(--gold-light); margin-bottom:.4vh; }
   .rest{ width:100%; max-width:760px; margin-top:4vh; }
   .rest-row{
     display:flex; justify-content:space-between; align-items:baseline; padding:1.2vh 1vw;
@@ -142,19 +140,18 @@
     75%{ opacity:1; } 100%{ opacity:0; margin-top:-24px; }
   }
   .counting{ color:var(--gold-light); }
-  .step.first .counting{ color:#4a1219; }
   .climb{
-    display:inline-block; margin-left:.4em; color:var(--olive-light); font-family:'Marcellus', serif;
+    position:absolute; white-space:nowrap; margin-left:.4em; color:var(--olive-light); font-family:'Marcellus', serif;
     font-size:.7em; animation:fadeout 3.2s ease forwards;
   }
   @keyframes fadeout{ 0%,70%{ opacity:1; } 100%{ opacity:0; } }
-  .step.first.glow .block{ animation:glow 2.4s ease; }
+  .step.first.glow .gauge{ animation:glow 2.4s ease; }
   @keyframes glow{
     0%{ filter:brightness(1); } 20%{ filter:brightness(1.45); } 45%{ filter:brightness(1.1); }
     65%{ filter:brightness(1.35); } 100%{ filter:brightness(1); }
   }
   .banner{
-    position:absolute; left:50%; top:38%; transform:translate(-50%, -50%); z-index:10;
+    position:fixed; left:50%; top:38%; transform:translate(-50%, -50%); z-index:10;
     text-align:center; padding:4vh 6vw; background:rgba(14,5,6,.9);
     border-top:1px solid var(--gold); border-bottom:1px solid var(--gold);
     animation:banner 4.1s ease forwards; pointer-events:none; white-space:nowrap; max-width:92vw;
@@ -170,7 +167,7 @@
     100%{ opacity:0; transform:translate(-50%, -56%) scale(1); }
   }
   .toast{
-    position:absolute; left:50%; bottom:5vh; transform:translateX(-50%); z-index:9;
+    position:fixed; left:50%; bottom:2.5vh; transform:translateX(-50%); z-index:9;
     color:var(--ink); font-size:clamp(1.1rem, 2.2vw, 2rem); font-style:italic; text-align:center;
     width:max-content; max-width:90vw; padding:1.4vh 3vw; border:1px solid var(--line); background:rgba(14,5,6,.88);
     animation:fadeout 4.1s ease forwards; pointer-events:none;
@@ -187,7 +184,10 @@
   }
 
   @media (prefers-reduced-motion: reduce){
-    .gain, .banner, .toast, .spark, .step.first.glow .block{ animation-duration:.01s; }
+    /* Messages still show, they only fade instead of moving. */
+    .banner, .gain{ animation-name:fadeout; }
+    .fill{ transition:none; }
+    .step.first.glow .gauge{ animation:none; }
   }
 </style>
 </head>
@@ -196,7 +196,7 @@
 <div class="notice" id="loadingCard"><p>Chargement...</p></div>
 
 <div class="notice" id="signedOutCard" hidden>
-  <h1>Quiz de la soirée</h1>
+  <h1>La Course à l'Étoile</h1>
   <p>Cette page est réservée aux organisatrices. Connecte-toi d'abord à l'espace organisateur sur cet appareil, puis reviens ici.</p>
   <p><a class="btn" href="admin.html">Espace organisateur</a></p>
 </div>
@@ -212,8 +212,8 @@
     <a class="back" href="admin.html">← Espace organisateur</a>
     <a class="btn ghost" href="quiz.html?ecran" target="_blank" rel="noopener">Ouvrir l'écran</a>
   </div>
-  <h1>Quiz de la soirée</h1>
-  <p class="sub">Encode les points de la question, puis touche « Envoyer à l'écran » : le classement se met à jour à ce moment-là.</p>
+  <h1>La Course à l'Étoile</h1>
+  <p class="sub">Classement général de la soirée. Encode les points, puis touche « Envoyer à l'écran » : le classement se met à jour à ce moment-là.</p>
 
   <div class="add-row">
     <input type="text" id="teamNameInput" maxlength="40" placeholder="Nom de la nouvelle équipe">
@@ -222,6 +222,7 @@
   <p class="note" id="controlNote"></p>
 
   <div class="tools">
+    <button class="btn" id="sameTeamsBtn" type="button" hidden>Mettre les 5 équipes du bingo</button>
     <button class="btn ghost" id="undoBtn" type="button">Annuler le dernier envoi</button>
     <button class="btn ghost" id="resetBtn" type="button">Remettre les scores à zéro</button>
   </div>
@@ -236,16 +237,17 @@
   </div>
 </div>
 
-<!-- ---------- Projector: podium ---------- -->
+<!-- ---------- Projector: five gauges ---------- -->
 <div class="screen" id="screenView" hidden>
-  <p class="kicker label">Christmas Party II</p>
-  <h1>Quiz de Noël</h1>
+  <p class="kicker label">Classement général</p>
+  <h1>La Course à l'Étoile</h1>
   <div class="rule"></div>
   <div class="podium" id="podium"></div>
   <div class="rest" id="rest"></div>
   <p class="screen-empty" id="screenEmpty" hidden>Les équipes arrivent bientôt...</p>
 </div>
 
+<script src="bingo-engine.js"></script>
 <script src="firebase-config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -297,6 +299,7 @@
       var teams = ((snap.exists && snap.data().teams) || []).map(function(t){
         return { id: t.id, name: t.name, score: t.score || 0, pending: t.pending || 0, createdAt: t.createdAt || 0 };
       });
+      if(!teams.length) teams = Bingo.quizTeams();
       if(isScreen) screenUpdate(teams); else renderControl(teams);
     }, function(err){
       if(!isScreen) setNote('Erreur de chargement : ' + (err.message || err), true);
@@ -327,6 +330,8 @@
           teams: (data.teams || []).map(function(t){ return Object.assign({ score: 0, pending: 0 }, t); }),
           history: (data.history || []).slice()
         };
+        // The game starts with the five teams of the evening.
+        if(!state.teams.length) state.teams = Bingo.quizTeams();
         var err = fn(state);
         if(err) throw new Error(err);
         state.history = state.history.slice(-30);
@@ -364,7 +369,7 @@
   // Sends every waiting point at once: this is what updates the screen.
   sendBtn.addEventListener('click', function(){
     var waiting = currentTeams.filter(function(t){ return t.pending; });
-    if(!waiting.length){ setNote("Aucun point en attente : encode d'abord les points de la question.", true); return; }
+    if(!waiting.length){ setNote("Aucun point en attente : encode d'abord des points.", true); return; }
     sendBtn.disabled = true;
     change(function(state){
       var deltas = {};
@@ -377,6 +382,18 @@
       sendBtn.disabled = false;
       if(ok) setNote("Envoyé ! L'écran affiche le nouveau classement.");
     });
+  });
+
+  function sameName(a, b){ return a.name.trim().toLowerCase() === b.name.trim().toLowerCase(); }
+
+  document.getElementById('sameTeamsBtn').addEventListener('click', function(){
+    if(!window.confirm('Garder seulement les 5 équipes du bingo ? Les autres équipes et leurs points seront supprimés.')) return;
+    change(function(state){
+      state.teams = Bingo.quizTeams().map(function(t){
+        var known = state.teams.filter(function(x){ return sameName(x, t); })[0];
+        return known ? Object.assign(known, { name: t.name, createdAt: t.createdAt }) : t;
+      });
+    }).then(function(ok){ if(ok) setNote('Les 5 équipes sont prêtes.'); });
   });
 
   document.getElementById('undoBtn').addEventListener('click', function(){
@@ -444,6 +461,9 @@
 
   function renderControl(teams){
     currentTeams = teams;
+    var five = Bingo.quizTeams();
+    document.getElementById('sameTeamsBtn').hidden = teams.length === five.length
+      && five.every(function(f){ return teams.some(function(t){ return sameName(t, f); }); });
     // Keep what is being typed in a custom field while the list refreshes.
     var typing = {};
     [].forEach.call(teamList.querySelectorAll('.team'), function(card){
@@ -505,31 +525,41 @@
     var list = sorted(teams);
     if(busy){ queued = list; return; }
     if(shown && signature(shown) === signature(list)) return;
-    if(!shown || reduceMotion){ drawLayout(list); shown = list; return; }
+    if(!shown){ drawLayout(list); shown = list; return; }
     playSequence(shown, list);
+  }
+
+  // A full gauge is the leader's score, and at least 100 points so that the
+  // first questions do not fill it at once.
+  function level(team, list){
+    var top = list.reduce(function(m, t){ return Math.max(m, t.score); }, 100);
+    return Math.max(0, Math.round(team.score / top * 1000) / 10);
   }
 
   function drawLayout(list){
     screenEmpty.hidden = list.length > 0;
     podium.hidden = !list.length;
-    // Podium order on screen: 2nd, 1st, 3rd.
+    // Podium order on screen: the leader in the middle. Teams after the fifth
+    // are listed below.
     var places = [
+      { cls: 'fourth', team: list[3], rank: '4e' },
       { cls: 'second', team: list[1], rank: '2e' },
       { cls: 'first', team: list[0], rank: '1er' },
-      { cls: 'third', team: list[2], rank: '3e' }
-    ];
+      { cls: 'third', team: list[2], rank: '3e' },
+      { cls: 'fifth', team: list[4], rank: '5e' }
+    ].filter(function(p){ return p.team; });
     podium.innerHTML = places.map(function(p){
-      var t = p.team;
-      var id = t ? escapeHtml(t.id) : '';
-      return '<div class="step ' + p.cls + (t ? '' : ' vacant') + '">' +
-        (p.cls === 'first' && t ? '<div class="crown" aria-hidden="true">&#9733;</div>' : '') +
-        '<div class="name" data-name="' + id + '">' + (t ? escapeHtml(t.name) : '&nbsp;') + '</div>' +
-        '<div class="block"><span class="rank">' + p.rank + '</span>' +
-        '<span class="score" data-score="' + id + '">' + (t ? t.score : '') + '</span></div></div>';
+      var t = p.team, id = escapeHtml(t.id);
+      return '<div class="step ' + p.cls + '" data-item="' + id + '">' +
+        (p.cls === 'first' && t.score > 0 ? '<div class="crown" aria-hidden="true">&#9733;</div>' : '') +
+        '<div class="name" data-name="' + id + '">' + escapeHtml(t.name) + '</div>' +
+        '<span class="score" data-score="' + id + '">' + t.score + '</span>' +
+        '<div class="gauge"><div class="fill" data-fill="' + id + '" style="height:' + level(t, list) + '%"></div></div>' +
+        '<span class="rank">' + p.rank + '</span></div>';
     }).join('');
-    rest.innerHTML = list.slice(3).map(function(t, i){
+    rest.innerHTML = list.slice(5).map(function(t, i){
       var id = escapeHtml(t.id);
-      return '<div class="rest-row" data-row="' + id + '"><span data-name="' + id + '"><span class="pos">' + (i + 4) + '</span>' +
+      return '<div class="rest-row" data-item="' + id + '"><span data-name="' + id + '"><span class="pos">' + (i + 6) + '</span>' +
         escapeHtml(t.name) + '</span><span class="score" data-score="' + id + '">' + t.score + '</span></div>';
     }).join('');
   }
@@ -542,7 +572,7 @@
 
   function el(attr, id){ return screenView.querySelector('[' + attr + '="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'); }
 
-  // 1. scores count up where they are, 2. teams glide to their new place,
+  // 1. scores and gauges go up where they are, 2. teams glide to their new place,
   // 3. a new leader gets a banner and falling stars, otherwise the best
   // climber gets a short message.
   function playSequence(before, after){
@@ -551,13 +581,18 @@
     var sameTeams = before.length === after.length && after.every(function(t){ return old[t.id]; });
     if(!sameTeams){ finish(after); return; }
 
+    after.forEach(function(t){
+      var fill = el('data-fill', t.id);
+      if(fill) fill.style.height = level(t, after) + '%';
+    });
+
     var changed = after.filter(function(t){ return old[t.id].team.score !== t.score; });
     changed.forEach(function(t){
       var from = old[t.id].team.score, to = t.score;
       var scoreEl = el('data-score', t.id);
       if(!scoreEl) return;
       countUp(scoreEl, from, to, 1300);
-      var holder = scoreEl.closest('.block') || scoreEl.closest('.rest-row');
+      var holder = scoreEl.closest('[data-item]');
       if(holder){
         var g = document.createElement('span');
         g.className = 'gain' + (to < from ? ' minus' : '');
@@ -607,30 +642,27 @@
     requestAnimationFrame(frame);
   }
 
-  // FLIP: remember where each name and score was, redraw in the new order,
+  // FLIP: remember where each team was, redraw in the new order,
   // then start each one from its old place and let it slide to the new one.
   function glide(after){
     var rects = {};
     after.forEach(function(t){
-      var n = el('data-name', t.id), s = el('data-score', t.id);
-      rects[t.id] = { n: n && n.getBoundingClientRect(), s: s && s.getBoundingClientRect() };
+      var n = el('data-item', t.id);
+      if(n) rects[t.id] = n.getBoundingClientRect();
     });
     drawLayout(after);
+    if(reduceMotion) return;
     after.forEach(function(t){
-      [['data-name', 'n'], ['data-score', 's']].forEach(function(pair){
-        var node = el(pair[0], t.id), from = rects[t.id][pair[1]];
-        if(!node || !from) return;
-        var to = node.getBoundingClientRect();
-        var dx = from.left - to.left, dy = from.top - to.top;
-        if(!dx && !dy) return;
-        node.style.display = 'inline-block';
-        node.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-        node.style.transition = 'none';
+      var node = el('data-item', t.id), from = rects[t.id];
+      if(!node || !from) return;
+      var to = node.getBoundingClientRect();
+      var dx = from.left - to.left, dy = from.bottom - to.bottom;
+      if(!dx && !dy) return;
+      node.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      requestAnimationFrame(function(){
         requestAnimationFrame(function(){
-          requestAnimationFrame(function(){
-            node.style.transition = 'transform .9s cubic-bezier(.2,.8,.2,1)';
-            node.style.transform = '';
-          });
+          node.style.transition = 'transform .9s cubic-bezier(.2,.8,.2,1)';
+          node.style.transform = '';
         });
       });
     });
@@ -657,25 +689,25 @@
       'Alléluia ! {t} montent sur le trône',
       'Comme David face à Goliath, {t} renversent le leader',
       "Une étoile s'est levée à l'Orient : {t} sont en tête",
-      'Le premier sera le dernier... {o}, tu as entendu ?'
+      'Le premier sera le dernier... {o}, vous avez entendu ?'
     ],
     overtake: [
-      '{t} passe devant {o}. Pardonne-leur, ils ne savent pas ce qu\'ils font',
-      "{t} double {o}. Tendez l'autre joue !",
-      '{t} passe devant {o}. Œil pour œil, point pour point'
+      '{t} passent devant {o}. Pardonne-leur, ils ne savent pas ce qu\'ils font',
+      "{t} doublent {o}. Tendez l'autre joue !",
+      '{t} passent devant {o}. Œil pour œil, point pour point'
     ],
     climb: [
-      '{t} gagne {n} places : la traversée de la mer Rouge !',
-      '{t} remonte de {n} places. Lève-toi et marche !',
-      '{t} gagne {n} places : une vraie multiplication des pains'
+      '{t} gagnent {n} places : la traversée de la mer Rouge !',
+      '{t} remontent de {n} places. Lève-toi et marche !',
+      '{t} gagnent {n} places : une vraie multiplication des pains'
     ],
     big: [
       '+{p} pour {t} : la manne tombe du ciel !',
       '{t} ont reçu leurs talents et les ont fait fructifier'
     ],
     minus: [
-      '{t} perd {p} points. Le salaire du péché...',
-      '{t} recule. Tu es poussière, et tu retourneras en poussière'
+      '{t} perdent {p} points. Le salaire du péché...',
+      '{t} reculent. Tu es poussière, et tu retourneras en poussière'
     ],
     lead: [
       '{t} creusent l\'écart. Leur coupe déborde !',
@@ -743,10 +775,14 @@
     if(lead && second && lead.score > 0
        && lead.score - second.score > old[lead.id].team.score - old[second.id].team.score){
       showToast(message('lead', lead));
+      return;
     }
+    // Every send gets its message, even when nothing else stands out.
+    if(top && top.d > 0) showToast(message('big', top.team, null, 0, top.d));
   }
 
   function stars(){
+    if(reduceMotion) return;
     for(var i = 0; i < 36; i++){
       var s = document.createElement('span');
       s.className = 'spark';

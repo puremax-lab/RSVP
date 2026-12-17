@@ -38,6 +38,7 @@
   }
 
   function team(id){ return TEAMS.filter(function(t){ return t.id === id; })[0]; }
+  function name(id){ return team(id).name; }
   function symbol(id){ return SYMBOLS.filter(function(s){ return s.id === id; })[0]; }
 
   // A penalty covers the draws that follow it. It stays visible while its last
@@ -71,6 +72,27 @@
   function isFullOrder(order){
     return Array.isArray(order) && order.length === TEAMS.length
       && TEAMS.every(function(t){ return order.indexOf(t.id) !== -1; });
+  }
+
+  // ---------- Overall ranking of the evening (quiz page) ----------
+  function quizTeams(){
+    return TEAMS.map(function(t, i){ return { id: t.id, name: t.name, score: 0, pending: 0, createdAt: i + 1 }; });
+  }
+
+  // Adds the final points to the overall ranking, once. The entry goes in the
+  // quiz history, so the undo button of the quiz page can take it back.
+  function addToEvening(quiz, order){
+    need(isFullOrder(order), "La partie n'est pas terminée.");
+    var teams = quiz && quiz.teams && quiz.teams.length ? JSON.parse(JSON.stringify(quiz.teams)) : quizTeams();
+    var history = ((quiz && quiz.history) || []).slice();
+    need(!history.some(function(h){ return h.bingo; }), 'Les points du bingo sont déjà dans le classement général.');
+    var deltas = {};
+    order.forEach(function(id, i){
+      var t = teams.filter(function(x){ return x.id === id || x.name.trim().toLowerCase() === team(id).name.toLowerCase(); })[0];
+      need(t, team(id).name + " : équipe introuvable dans le classement général. Ouvre sa page et touche « Mettre les 5 équipes du bingo ».");
+      if(FINAL_POINTS[i]){ t.score = (t.score || 0) + FINAL_POINTS[i]; deltas[t.id] = FINAL_POINTS[i]; }
+    });
+    return { teams: teams, history: history.concat({ deltas: deltas, bingo: true }) };
   }
 
   function need(ok, message){ if(!ok) throw new Error(message); }
@@ -113,6 +135,7 @@
         playing();
         need(team(action.team), 'Équipe introuvable.');
         need(action.delta > 0 || s.scores[action.team] >= BINGO_POINTS, 'Cette équipe est déjà à 0 point.');
+        need(action.delta < 0 || !isLocked(s, action.team), name(action.team) + " : BINGO interdit pour le moment. Touche « Lever » si c'est une erreur.");
         s.scores[action.team] += action.delta > 0 ? BINGO_POINTS : -BINGO_POINTS;
         if(action.delta > 0){ s.screen = 'bingo'; emit('bingo', { team: action.team }); }
         break;
@@ -218,7 +241,7 @@
   var api = {
     SYMBOLS: SYMBOLS, TEAMS: TEAMS, ROTATIONS: ROTATIONS, FINAL_POINTS: FINAL_POINTS,
     fresh: fresh, act: act, team: team, symbol: symbol, activePenalties: activePenalties,
-    isLocked: isLocked, ranking: ranking, hasTies: hasTies
+    isLocked: isLocked, quizTeams: quizTeams, addToEvening: addToEvening, ranking: ranking, hasTies: hasTies
   };
   if(typeof module !== 'undefined' && module.exports) module.exports = api; else root.Bingo = api;
 })(this);

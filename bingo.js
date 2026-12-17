@@ -187,6 +187,18 @@
     } catch(err){ say(err.message); return false; }
   }
 
+  function sendToEvening(button){
+    var evening = firebase.firestore().collection('quiz').doc('current');
+    button.disabled = true;
+    firebase.firestore().runTransaction(function(tx){
+      return tx.get(evening).then(function(snap){
+        tx.set(evening, B.addToEvening(snap.exists ? snap.data() : null, state.order), { merge: true });
+      });
+    }).then(function(){ say('Points ajoutés au classement général.'); })
+      .catch(function(err){ say(err.message || String(err)); })
+      .then(function(){ button.disabled = false; });
+  }
+
   function chips(ids, kind){
     return '<div class="chips">' + ids.map(function(id){
       var i = kind === 'order' ? form.order.indexOf(id) : (form.target === id ? 0 : -1);
@@ -243,7 +255,7 @@
       return '<div class="row"><div class="n">' + esc(t.name) + own.map(function(p){
         return '<small>' + (p.kind === 'lock' ? 'BINGO interdit' : 'Tempête de neige') + ' (' + penaltyLabel(p) + ') <button type="button" class="textlink" style="background:none;border:0;padding:6px;text-decoration:underline" data-do="lift" data-id="' + p.id + '">Lever</button></small>';
       }).join('') + '</div><div class="s slab">' + state.scores[t.id] + '</div>' +
-      '<button type="button" class="btn red" data-do="bingo" data-id="' + t.id + '">BINGO +10</button>' +
+      '<button type="button" class="btn red" data-do="bingo" data-id="' + t.id + '"' + (B.isLocked(state, t.id) ? ' disabled>BINGO interdit' : '>BINGO +10') + '</button>' +
       '<button type="button" class="btn" data-do="minus" data-id="' + t.id + '" aria-label="Retirer 10 points : ' + esc(t.name) + '">-10</button></div>';
     }).join('') + '</section>';
   }
@@ -282,8 +294,10 @@
     } else {
       h += '<section class="block"><h2 class="slab">Classement final</h2>' + s.order.map(function(id, i){
         return '<div class="row"><div class="n">' + (i + 1) + '. ' + esc(name(id)) + '<small>' + s.scores[id] + ' points au bingo</small></div><div class="s slab">' + (B.FINAL_POINTS[i] ? '+' : '') + B.FINAL_POINTS[i] + '</div></div>';
-      }).join('') + '<p style="margin-top:14px">Ces points sont à encoder dans le <a class="textlink" href="quiz.html">tableau des scores de la soirée</a>.</p>' +
-      '<div class="btns"><button type="button" class="btn" data-do="resume">Reprendre la partie</button></div></section>';
+      }).join('') + '<p style="margin-top:14px">' + (isTest ? "En mode test, ces points ne partent pas au classement général."
+        : ref ? 'Ajoute ces points au <a class="textlink" href="quiz.html">classement général de la soirée</a>, une seule fois.'
+        : 'Sans Internet, ces points sont à encoder plus tard dans le classement général de la soirée.') + '</p>' +
+      '<div class="btns">' + (ref && !isTest ? '<button type="button" class="btn main" data-do="toEvening">Envoyer au classement général</button>' : '') + '<button type="button" class="btn" data-do="resume">Reprendre la partie</button></div></section>';
     }
 
     h += '<section class="block"><h2 class="slab">Réglages</h2><div class="btns"><button type="button" class="btn" data-do="sound">' + (s.sound ? 'Couper les sons' : 'Activer les sons') + '</button>' +
@@ -329,7 +343,6 @@
         if(window.confirm('Annuler le dernier tirage (' + B.symbol(s.drawn[s.drawn.length - 1]).name + ') ?')){ spinningUntil = 0; send({ type: 'undoDraw' }); }
         break;
       case 'bingo':
-        if(B.isLocked(s, id) && !window.confirm(name(id) + " ont l'interdiction d'annoncer BINGO. Valider quand même ?")) return;
         send({ type: 'score', team: id, delta: 1 });
         break;
       case 'minus': send({ type: 'score', team: id, delta: -1 }); break;
@@ -356,6 +369,9 @@
         var i = form.tie.indexOf(id);
         form.tie.splice(i - 1, 0, form.tie.splice(i, 1)[0]);
         renderHost();
+        break;
+      case 'toEvening':
+        if(window.confirm('Ajouter ces points au classement général de la soirée ?')) sendToEvening(b);
         break;
       case 'cancelFinish': form.tie = null; renderHost(); break;
       case 'showFinal': send({ type: 'finish', order: form.tie }); break;

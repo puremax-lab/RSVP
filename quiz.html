@@ -114,12 +114,30 @@
     width:100%; min-height:54px; background:linear-gradient(180deg, #c9a75f, #9c7a3c); color:#2a0d12; border:none; border-radius:8px;
     padding:16px; font-family:'Marcellus', serif; font-size:.85rem; letter-spacing:.2em; text-transform:uppercase;
   }
-  /* The game tabs stay at the top while scrolling. */
-  .tabs{
-    position:sticky; top:0; z-index:4; display:flex; gap:6px; overflow-x:auto; scrollbar-width:none;
-    margin:0 -16px; padding:10px 16px; background:rgba(14,5,6,.94); border-bottom:1px solid var(--line);
+  /* The chrono and the game tabs stay at the top while scrolling. */
+  .dock{
+    position:sticky; top:0; z-index:4; margin:0 -16px; padding:10px 16px 0;
+    background:rgba(14,5,6,.94); border-bottom:1px solid var(--line);
     -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
   }
+  .tabs{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 -16px; padding:10px 16px; }
+  .chrono-bar{ display:grid; grid-template-columns:minmax(0, 1.2fr) repeat(3, minmax(0, 1fr)); gap:6px; }
+  .chrono-bar button{ min-height:48px; border-radius:6px; font-family:'Marcellus', serif; font-size:.82rem; letter-spacing:.03em; padding:0 4px; }
+  .chrono-time{ display:flex; flex-direction:column; align-items:center; justify-content:center; background:transparent; border:1px solid var(--line); color:var(--ink); }
+  .chrono-time b{ font-weight:400; font-size:1.45rem; line-height:1; font-variant-numeric:tabular-nums; }
+  .chrono-time small{ font-family:'Cormorant Garamond', serif; font-style:italic; font-size:.8rem; color:var(--ink-dim); letter-spacing:0; margin-top:2px; }
+  .chrono-time.low b{ color:#e0525c; }
+  .chrono-play{ background:linear-gradient(180deg, #c9a75f, #9c7a3c); color:#2a0d12; border:none; }
+  .chrono-play.pause{ background:rgba(110,29,40,.6); border:1px solid var(--burgundy-light); color:var(--ink); }
+  .chrono-ghost{ background:transparent; border:1px solid var(--line); color:var(--ink-dim); }
+  .chrono-ghost.on{ border-color:var(--olive-light); color:var(--ink); background:rgba(95,107,58,.3); }
+  .chrono-sheet{ padding:12px 0 4px; }
+  .chrono-sheet .presets{ display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:6px; }
+  .chrono-sheet .presets button{ min-height:44px; border-radius:6px; background:transparent; border:1px solid var(--line); color:var(--ink); font-family:'Marcellus', serif; font-size:.85rem; padding:0; }
+  .chrono-sheet .presets button.on{ border-color:var(--gold); background:rgba(184,147,79,.18); color:var(--gold-light); }
+  .chrono-sheet .free{ margin-top:10px; }
+  .chrono-sheet .free-row{ grid-template-columns:minmax(0, 1fr) auto; }
+  .chrono-sheet a{ display:inline-block; margin-top:10px; color:var(--gold-light); font-style:italic; }
   .tabs::-webkit-scrollbar{ display:none; }
   .tab{ flex:none; min-height:40px; background:transparent; border:1px solid var(--line); color:var(--ink-dim); padding:0 16px; border-radius:999px; font-family:'Marcellus', serif; font-size:.82rem; letter-spacing:.04em; }
   .tab.on{ background:rgba(184,147,79,.16); border-color:var(--gold); color:var(--gold-light); }
@@ -255,6 +273,18 @@
     100%{ transform:translateY(105vh) rotate(260deg); opacity:.2; }
   }
 
+  .chrono{
+    position:fixed; top:3vh; right:3vw; z-index:7; text-align:center; padding:1.4vh 2vw;
+    border:1px solid var(--line); border-radius:6px; background:rgba(14,5,6,.82);
+  }
+  .chrono .label{ display:block; color:var(--gold); font-size:clamp(.6rem, 1vw, .9rem); }
+  .chrono b{ display:block; font-family:'Marcellus', serif; font-weight:400; font-variant-numeric:tabular-nums; font-size:clamp(2.4rem, 6vw, 6rem); line-height:1.05; color:var(--ink); }
+  .chrono.low b{ color:#e0525c; }
+  .chrono.done{ border-color:#e0525c; }
+  .curtain{ position:fixed; inset:0; z-index:20; display:grid; place-content:center; justify-items:center; gap:24px; background:rgba(14,5,6,.92); text-align:center; padding:24px; }
+  .curtain p{ margin:0; color:var(--ink-dim); font-style:italic; font-size:1.15rem; max-width:560px; line-height:1.5; }
+  .curtain .send-btn{ width:auto; padding:0 44px; }
+
   @media (prefers-reduced-motion: reduce){
     /* Messages still show, they only fade instead of moving. */
     .banner{ animation-name:message; }
@@ -288,7 +318,22 @@
   </div>
   <h1>La Course à l'Étoile</h1>
   <p class="sub">Les points restent en attente jusqu'à « Envoyer à l'écran ».</p>
-  <nav class="tabs" id="tabs" aria-label="Jeux"></nav>
+  <div class="dock">
+    <div class="chrono-bar">
+      <button type="button" class="chrono-time" id="chronoTime" aria-expanded="false" aria-controls="chronoSheet"><b id="chronoDigits">0:30</b><small>durée ▾</small></button>
+      <button type="button" class="chrono-play" id="chronoPlay">Démarrer</button>
+      <button type="button" class="chrono-ghost" id="chronoReset">Remettre</button>
+      <button type="button" class="chrono-ghost" id="chronoShow">Afficher</button>
+    </div>
+    <div class="chrono-sheet" id="chronoSheet" hidden>
+      <div class="presets" id="chronoPresets"></div>
+      <div class="free"><label for="chronoFree">Autre durée</label><div class="free-row">
+        <input type="text" inputmode="numeric" id="chronoFree" placeholder="ex. 20 ou 2:30" autocomplete="off">
+        <button type="button" class="add" id="chronoSet">Choisir</button></div></div>
+      <a href="chrono.html" target="_blank" rel="noopener">Ouvrir le chrono seul en plein écran</a>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Jeux"></nav>
+  </div>
   <p class="note" id="controlNote" role="status"></p>
   <div id="panel"></div>
 
@@ -316,10 +361,13 @@
     <p class="small">Révélation à l'annonce finale.</p>
   </div>
   <div class="board" id="boardView" hidden></div>
+  <div class="chrono" id="screenChrono" hidden><span class="label">Chrono</span><b></b></div>
+  <div class="curtain" id="curtain"><button type="button" class="send-btn" id="goBtn">Lancer la projection</button><p>Plein écran et son de fin du chrono.</p></div>
 </div>
 
 <script src="bingo-engine.js"></script>
 <script src="game-show.js"></script>
+<script src="chrono.js"></script>
 <script src="firebase-config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -366,6 +414,7 @@
     if(!user){ show('signedOutCard'); return; }
     if(!isAdmin(user.email)){ show('deniedCard'); return; }
     show(isScreen ? 'screenView' : 'controlView');
+    if(isScreen) followOnScreen(); else startChronoControl();
     quizRef.onSnapshot(function(snap){
       var d = GameShow.normalize(snap.exists ? snap.data() : {});
       if(!d.teams.length) d.teams = Bingo.quizTeams();
@@ -592,9 +641,79 @@
     if(!b || !data) return;
     tab = b.getAttribute('data-tab');
     localStorage.setItem(TAB_KEY, tab);
+    chronoSheet(false);
     setNote('');
     renderControl(data);
     window.scrollTo(0, 0);
+  });
+
+  // ---------- Chrono: runs on its own, so points can be entered meanwhile ----------
+  var chronoRef = db.collection('quiz').doc('chrono');
+  var chrono = null, wasDone = false;
+  function chronoSave(next){
+    Chrono.save(chronoRef, next).catch(function(err){ setNote('Le chrono n\'a pas pu être enregistré : ' + (err.message || err), true); });
+  }
+  function startChronoControl(){
+    document.getElementById('chronoPresets').innerHTML = Chrono.PRESETS.map(function(n){
+      return '<button type="button" data-sec="' + n + '">' + n + ' s</button>';
+    }).join('');
+    chrono = Chrono.follow(chronoRef, function(v, st){
+      var time = document.getElementById('chronoTime');
+      document.getElementById('chronoDigits').textContent = v.text;
+      time.querySelector('small').textContent = v.done ? 'temps écoulé' : v.running ? 'en cours' : v.started ? 'en pause' : 'durée ▾';
+      time.className = 'chrono-time' + (v.low ? ' low' : '');
+      var play = document.getElementById('chronoPlay');
+      play.textContent = v.running ? 'Pause' : v.started && !v.done ? 'Reprendre' : 'Démarrer';
+      play.className = 'chrono-play' + (v.running ? ' pause' : '');
+      var showBtn = document.getElementById('chronoShow');
+      showBtn.textContent = v.visible ? 'Masquer' : 'Afficher';
+      showBtn.className = 'chrono-ghost' + (v.visible ? ' on' : '');
+      [].forEach.call(document.querySelectorAll('#chronoPresets button'), function(b){
+        b.classList.toggle('on', Number(b.getAttribute('data-sec')) === st.duration);
+      });
+      if(v.done && st.running && !wasDone && navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      wasDone = v.done && st.running;
+    });
+  }
+  function chronoSheet(open){
+    document.getElementById('chronoSheet').hidden = !open;
+    document.getElementById('chronoTime').setAttribute('aria-expanded', String(open));
+  }
+  document.getElementById('chronoTime').addEventListener('click', function(){
+    chronoSheet(document.getElementById('chronoSheet').hidden);
+  });
+  document.getElementById('chronoPlay').addEventListener('click', function(){
+    if(!chrono) return;
+    var st = chrono.state(), left = chrono.left();
+    tick();
+    chronoSave(st.running && left > 0 ? Chrono.pause(st, left) : Chrono.start(Object.assign({}, st, { left: left })));
+  });
+  document.getElementById('chronoReset').addEventListener('click', function(){
+    if(chrono){ tick(); chronoSave(Chrono.reset(chrono.state())); }
+  });
+  document.getElementById('chronoShow').addEventListener('click', function(){
+    if(chrono){ tick(); chronoSave(Chrono.setVisible(chrono.state(), !chrono.state().visible)); }
+  });
+  function chooseDuration(sec){
+    tick();
+    chronoSave(Chrono.setDuration(chrono.state(), sec));
+    chronoSheet(false);
+    setNote('Chrono réglé sur ' + Chrono.format(sec * 1000) + '. Touche Démarrer quand c\'est le moment.');
+  }
+  document.getElementById('chronoPresets').addEventListener('click', function(e){
+    var b = e.target.closest('[data-sec]');
+    if(b && chrono) chooseDuration(Number(b.getAttribute('data-sec')));
+  });
+  document.getElementById('chronoSet').addEventListener('click', function(){
+    if(!chrono) return;
+    var input = document.getElementById('chronoFree'), sec = Chrono.parse(input.value);
+    if(!sec){ setNote('Écris une durée en secondes (ex. 20) ou en minutes (ex. 2:30), jusqu\'à une heure.', true); input.focus(); return; }
+    input.value = '';
+    input.blur();
+    chooseDuration(sec);
+  });
+  document.getElementById('chronoFree').addEventListener('keydown', function(e){
+    if(e.key === 'Enter') document.getElementById('chronoSet').click();
   });
 
   // A short buzz under the finger on phones that allow it.
@@ -994,6 +1113,23 @@
     if(!isScreen || !currentMessage || (e.key !== ' ' && e.key !== 'Enter')) return;
     e.preventDefault();
     closeMessage();
+  });
+
+  // The chrono in the corner, and the click that allows its end bell.
+  function followOnScreen(){
+    var box = document.getElementById('screenChrono');
+    Chrono.follow(db.collection('quiz').doc('chrono'), function(v){
+      box.hidden = !v.visible;
+      box.className = 'chrono' + (v.done ? ' done' : '') + (v.low ? ' low' : '');
+      box.querySelector('b').textContent = v.text;
+    }, { ring: true });
+  }
+  if(isScreen) document.getElementById('goBtn').addEventListener('click', function(e){
+    e.stopPropagation();
+    Chrono.unlock();
+    var p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    if(p && p.catch) p.catch(function(){});
+    document.getElementById('curtain').remove();
   });
 
   function showToast(html){

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chrono - Christmas Game Show</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#0e0506; --bg-1:#1c080b;
+    --gold:#b8934f; --gold-light:#e3c98a;
+    --ink:#efe3cd; --ink-dim:#a8957f;
+    --line:rgba(184,147,79,.26);
+    --red:#e0525c;
+  }
+  *{ box-sizing:border-box; }
+  html, body{ margin:0; height:100%; }
+  body{
+    background:radial-gradient(ellipse at 50% 30%, var(--bg-1), var(--bg-0) 70%);
+    color:var(--ink); font-family:'Cormorant Garamond', Georgia, serif; overflow:hidden;
+  }
+  button{ font:inherit; cursor:pointer; }
+  .label{ font-family:'Marcellus', serif; letter-spacing:.24em; text-transform:uppercase; }
+
+  /* The countdown alone, as big as the screen allows. */
+  .stage{ height:100vh; display:grid; grid-template-columns:1fr; }
+  .stage.with-image{ grid-template-columns:minmax(0, 1fr) 30vw; }
+  .picture{ display:none; align-items:center; justify-content:center; padding:3vh 0 3vh 3vw; min-height:0; }
+  .with-image .picture{ display:flex; }
+  .picture img{ max-width:100%; max-height:94vh; object-fit:contain; border-radius:4px; }
+  .clock{ display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-width:0; }
+  .clock .kicker{ color:var(--gold); font-size:clamp(.8rem, 1.6vw, 1.4rem); margin:0; }
+  .digits{
+    font-family:'Marcellus', serif; font-variant-numeric:tabular-nums; line-height:1; color:var(--ink);
+    font-size:clamp(5rem, 27vw, 32rem); margin:2vh 0; transition:color .3s;
+  }
+  .with-image .digits{ font-size:clamp(3rem, 10vw, 12rem); }
+  .bar{ width:min(60vw, 900px); height:3px; background:var(--line); border-radius:2px; overflow:hidden; }
+  .with-image .bar{ width:20vw; }
+  .bar i{ display:block; height:100%; width:100%; background:var(--gold); transform-origin:left; transition:transform .2s linear; }
+  .status{ min-height:1.4em; margin:3vh 0 0; color:var(--ink-dim); font-style:italic; font-size:clamp(1.2rem, 2.6vw, 2.6rem); }
+  .low .digits{ color:var(--red); animation:beat 1s ease-in-out infinite; }
+  .low .bar i{ background:var(--red); }
+  .done .digits{ color:var(--red); animation:none; }
+  .done .status{ color:var(--ink); }
+  @keyframes beat{ 0%, 100%{ transform:scale(1); } 50%{ transform:scale(1.04); } }
+
+  /* Hidden from the guests: only a quiet star stays on screen. */
+  .resting{ display:none; text-align:center; }
+  .resting .star{ font-size:clamp(3rem, 8vw, 7rem); color:var(--gold-light); }
+  .resting p{ color:var(--gold); font-size:clamp(.9rem, 1.8vw, 1.6rem); margin:3vh 0 0; }
+  .off .digits, .off .bar, .off .status, .off .kicker{ display:none; }
+  .off .resting{ display:block; }
+
+  /* Tools for the person at the computer; they fade away when the mouse rests. */
+  .tools{
+    position:fixed; left:50%; bottom:2.5vh; transform:translateX(-50%); z-index:5;
+    display:flex; gap:8px; flex-wrap:wrap; justify-content:center; padding:8px; border:1px solid var(--line); border-radius:999px;
+    background:rgba(14,5,6,.85); transition:opacity .4s;
+  }
+  .idle .tools{ opacity:0; pointer-events:none; }
+  .idle{ cursor:none; }
+  .tools button{ background:transparent; border:1px solid var(--line); color:var(--ink); border-radius:999px; padding:8px 16px; font-family:'Marcellus', serif; font-size:.85rem; letter-spacing:.04em; }
+  .tools button:hover{ border-color:var(--gold); color:var(--gold-light); }
+
+  .curtain{ position:fixed; inset:0; z-index:9; display:grid; place-content:center; justify-items:center; gap:24px; background:rgba(14,5,6,.9); text-align:center; padding:24px; }
+  .curtain button{ background:linear-gradient(180deg, #c9a75f, #9c7a3c); color:#2a0d12; border:none; border-radius:8px; padding:18px 44px; font-family:'Marcellus', serif; font-size:1.2rem; letter-spacing:.14em; text-transform:uppercase; }
+  .curtain p{ margin:0; color:var(--ink-dim); font-style:italic; font-size:1.15rem; max-width:560px; line-height:1.5; }
+  .curtain a{ color:var(--gold-light); }
+
+  /* Floating chrono window, above Canva. */
+  .pip{ height:100vh; display:flex; align-items:center; justify-content:center; }
+  .pip .digits{ font-size:min(42vw, 80vh); margin:0; }
+
+  @media (prefers-reduced-motion: reduce){ .low .digits{ animation:none; } }
+</style>
+</head>
+<body>
+
+<div class="stage off" id="stage">
+  <div class="picture"><img id="picture" alt="Image à observer"></div>
+  <div class="clock">
+    <p class="kicker label">Christmas Game Show</p>
+    <div class="digits" id="digits">0:30</div>
+    <div class="bar"><i id="bar"></i></div>
+    <p class="status" id="status"></p>
+    <div class="resting"><div class="star" aria-hidden="true">&#9733;</div><p class="label">Christmas Game Show</p></div>
+  </div>
+</div>
+
+<div class="tools" id="tools">
+  <button type="button" id="pickBtn">Ajouter une image</button>
+  <button type="button" id="prevBtn" hidden>Image précédente</button>
+  <button type="button" id="nextBtn" hidden>Image suivante</button>
+  <button type="button" id="dropBtn" hidden>Retirer l'image</button>
+  <button type="button" id="pipBtn" hidden>Chrono flottant</button>
+  <button type="button" id="fullBtn">Plein écran</button>
+</div>
+<input type="file" id="fileInput" accept="image/*" multiple hidden>
+
+<div class="curtain" id="curtain">
+  <p>Chargement...</p>
+</div>
+
+<script src="chrono.js"></script>
+<script src="firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var stage = $('stage'), curtain = $('curtain');
+  var pipDigits = null;
+  var pictures = [], current = 0;   // images for Picture Recall, chosen on this computer
+
+  firebase.initializeApp(window.FIREBASE_CONFIG);
+  firebase.auth().onAuthStateChanged(function(user){
+    var admins = (window.ADMIN_EMAILS || []).map(function(e){ return e.toLowerCase(); });
+    if(!user || admins.indexOf(String(user.email || '').toLowerCase()) === -1){
+      curtain.innerHTML = '<p>' + (user ? "Ce compte n'est pas autorisé comme organisateur." :
+        "Cette page est réservée aux organisatrices. Connecte-toi d'abord à l'espace organisateur sur cet ordinateur, puis reviens ici.") +
+        '</p><p><a href="admin.html">Espace organisateur</a></p>';
+      return;
+    }
+    curtain.innerHTML = '<button type="button" id="goBtn">Lancer le chrono</button>' +
+      '<p>Plein écran et son de fin. Ensuite, Alt+Tab passe de Canva au chrono. La touche F quitte ou remet le plein écran.</p>';
+    $('goBtn').addEventListener('click', function(){
+      Chrono.unlock();
+      fullscreen(true);
+      curtain.remove();
+    });
+    Chrono.follow(firebase.firestore().collection('quiz').doc('chrono'), draw, { ring: true });
+  });
+
+  function draw(v){
+    stage.className = 'stage' + (pictures.length ? ' with-image' : '') + (v.visible ? '' : ' off') + (v.done ? ' done' : v.low ? ' low' : '');
+    $('digits').textContent = v.text;
+    $('bar').style.transform = 'scaleX(' + v.share + ')';
+    $('status').textContent = v.done ? 'Temps écoulé !' : v.started && !v.running ? 'En pause' : '';
+    if(pipDigits){
+      pipDigits.textContent = v.text;
+      pipDigits.parentNode.className = 'pip' + (v.done ? ' done' : v.low ? ' low' : '');
+    }
+  }
+
+  function fullscreen(on){
+    var p = on ? document.documentElement.requestFullscreen && document.documentElement.requestFullscreen() : document.exitFullscreen && document.exitFullscreen();
+    if(p && p.catch) p.catch(function(){});
+  }
+  $('fullBtn').addEventListener('click', function(){ fullscreen(!document.fullscreenElement); });
+
+  // ---------- Pictures for Picture Recall ----------
+  $('pickBtn').addEventListener('click', function(){ $('fileInput').click(); });
+  $('fileInput').addEventListener('change', function(e){
+    pictures.forEach(function(u){ URL.revokeObjectURL(u); });
+    pictures = [].map.call(e.target.files, function(f){ return URL.createObjectURL(f); });
+    e.target.value = '';
+    showPicture(0);
+  });
+  function showPicture(i){
+    current = (i + pictures.length) % (pictures.length || 1);
+    $('picture').src = pictures[current] || '';
+    $('prevBtn').hidden = $('nextBtn').hidden = pictures.length < 2;
+    $('dropBtn').hidden = !pictures.length;
+  }
+  $('prevBtn').addEventListener('click', function(){ showPicture(current - 1); });
+  $('nextBtn').addEventListener('click', function(){ showPicture(current + 1); });
+  $('dropBtn').addEventListener('click', function(){
+    pictures.forEach(function(u){ URL.revokeObjectURL(u); });
+    pictures = [];
+    showPicture(0);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'f' || e.key === 'F') fullscreen(!document.fullscreenElement);
+    else if(e.key === 'ArrowRight' && pictures.length) showPicture(current + 1);
+    else if(e.key === 'ArrowLeft' && pictures.length) showPicture(current - 1);
+  });
+
+  // ---------- A small chrono window that stays above Canva (Chrome, Edge) ----------
+  if('documentPictureInPicture' in window){
+    $('pipBtn').hidden = false;
+    $('pipBtn').addEventListener('click', function(){
+      if(window.documentPictureInPicture.window){ window.documentPictureInPicture.window.close(); return; }
+      window.documentPictureInPicture.requestWindow({ width: 340, height: 170 }).then(function(w){
+        [].forEach.call(document.querySelectorAll('link[rel="stylesheet"], style'), function(n){ w.document.head.appendChild(n.cloneNode(true)); });
+        w.document.body.innerHTML = '<div class="pip"><div class="digits"></div></div>';
+        pipDigits = w.document.querySelector('.digits');
+        w.addEventListener('pagehide', function(){ pipDigits = null; });
+      }).catch(function(){});
+    });
+  }
+
+  // The tools hide after three quiet seconds, so the guests see only the chrono.
+  var idleTimer = null;
+  function wake(){
+    document.body.classList.remove('idle');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function(){ document.body.classList.add('idle'); }, 3000);
+  }
+  ['mousemove', 'mousedown', 'keydown', 'touchstart'].forEach(function(t){ document.addEventListener(t, wake); });
+  wake();
+})();
+</script>
+</body>
+</html>
